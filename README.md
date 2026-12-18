@@ -5,6 +5,12 @@
 
 See what a pull request check catches when a template edit changes search metadata. The [Action](https://github.com/autominhlinh/web-growth-guard-action) reads fictional saved HTML under `example.invalid`. No CMS, live account or site access is required.
 
+**Replay a change and download its workflow**
+
+[Catch noindex in WordPress](https://autominhlinh.github.io/web-growth-guard/noindex-github-actions/) · [Check a Next.js canonical](https://autominhlinh.github.io/web-growth-guard/canonical-github-actions/) · [Test hreflang return links](https://autominhlinh.github.io/web-growth-guard/hreflang-github-actions/)
+
+[Download the three fictional exports and their baselines](https://github.com/autominhlinh/web-growth-guard-examples/archive/d6d345311246dbb25f4c6770d4ebcf970ea9a7f3.zip). Extract the archive and copy one example folder to the root of a test repository. Each guide includes the matching workflow for [Snapshot Gate v1.0.0](https://github.com/marketplace/actions/web-growth-guard-snapshot-gate).
+
 | Example | Candidate | Change in the drill | Expected check |
 | --- | --- | --- | --- |
 | [WordPress-style post](wordpress/snapshot/journal/index.html) | Export of one article | Add a robots noindex tag | `NOINDEX` |
