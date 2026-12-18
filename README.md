@@ -5,6 +5,8 @@
 
 See what a pull request check catches when a template edit changes search metadata. The [Action](https://github.com/autominhlinh/web-growth-guard-action) reads fictional saved HTML under `example.invalid`. No CMS, live account or site access is required.
 
+**Check a file before pushing.** Open a saved HTML example in the [free VS Code extension](https://marketplace.visualstudio.com/items?itemName=autominhlinh.web-growth-guard) and run **Web Growth Guard: Check current HTML**. The [four-file walkthrough](https://autominhlinh.github.io/web-growth-guard-vscode/guides/wordpress-seo-checks/) covers a missing hreflang return link and a staging robots tag.
+
 **Replay a change and download its workflow**
 
 [Catch noindex in WordPress](https://autominhlinh.github.io/web-growth-guard/noindex-github-actions/) · [Check a Next.js canonical](https://autominhlinh.github.io/web-growth-guard/canonical-github-actions/) · [Test hreflang return links](https://autominhlinh.github.io/web-growth-guard/hreflang-github-actions/)
