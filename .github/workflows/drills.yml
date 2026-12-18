@@ -27,7 +27,7 @@ jobs:
         run: python3 -I -B drill.py "${{ matrix.site }}" error
       - id: block
         name: Expect a blocking error
-        uses: autominhlinh/web-growth-guard-action@2b9259282a0fed59984649637cc9e70583ebdc7a
+        uses: autominhlinh/web-growth-guard-action@v1.0.0
         continue-on-error: true
         with:
           snapshot: candidate
@@ -36,7 +36,7 @@ jobs:
         run: python3 -I -B drill.py "${{ matrix.site }}" warning
       - id: review
         name: Expect a new warning
-        uses: autominhlinh/web-growth-guard-action@2b9259282a0fed59984649637cc9e70583ebdc7a
+        uses: autominhlinh/web-growth-guard-action@v1.0.0
         continue-on-error: true
         with:
           snapshot: warning

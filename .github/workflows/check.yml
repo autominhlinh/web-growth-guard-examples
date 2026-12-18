@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check the saved export
-        uses: autominhlinh/web-growth-guard-action@2b9259282a0fed59984649637cc9e70583ebdc7a
+        uses: autominhlinh/web-growth-guard-action@4c742053ab3b3aa72a6c0d4a0d4575472b03f677 # v1.0.0
         with:
           snapshot: ${{ matrix.site }}/snapshot
           baseline: ${{ matrix.site }}/baseline.json

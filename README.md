@@ -15,6 +15,8 @@ These are simulated outputs. No WordPress installation, Next.js build or JavaScr
 
 ## Copy the check
 
+Use [Snapshot Gate v1.0.0](https://github.com/autominhlinh/web-growth-guard-action/releases/tag/v1.0.0) with the 0.7.1 audit format. The normal check pins the reviewed release commit. The drills use `@v1.0.0` to exercise the public tag on fictional data. Keep the full SHA in your own checks.
+
 The [normal workflow](.github/workflows/check.yml) tests the three untouched fixtures. Copy one fixture directory and the workflow below to a disposable public repository to try the WordPress example.
 
 ```yaml
@@ -30,7 +32,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: autominhlinh/web-growth-guard-action@2b9259282a0fed59984649637cc9e70583ebdc7a
+      - uses: autominhlinh/web-growth-guard-action@4c742053ab3b3aa72a6c0d4a0d4575472b03f677 # v1.0.0
         with:
           snapshot: wordpress/snapshot
           baseline: wordpress/baseline.json
@@ -46,7 +48,7 @@ The normal job fails for a new warning (REVIEW), a blocking problem (BLOCK) or a
 
 ## Thử bằng tiếng Việt
 
-Mở một trong ba thư mục mẫu, xem tệp `manifest.json` trong `snapshot` và đối chiếu với HTML. Tệp `baseline.json` nằm ngoài thư mục đó và lưu kết quả đã kiểm tra. Trong bản sao thử nghiệm, xóa thẻ mô tả để thấy REVIEW hoặc thêm noindex vào bài WordPress để thấy BLOCK. Khôi phục HTML ban đầu để nhận CLEAR. Không ghi đè báo cáo chuẩn bằng kết quả từ bản đang kiểm tra.
+Bản Action v1.0.0 dùng báo cáo của CLI 0.7.1. Khi áp dụng cho dự án của mình, giữ nguyên mã commit đầy đủ trong workflow. Mở một trong ba thư mục mẫu, xem tệp `manifest.json` trong `snapshot` và đối chiếu với HTML. Tệp `baseline.json` nằm ngoài thư mục đó và lưu kết quả đã kiểm tra. Trong bản sao thử nghiệm, xóa thẻ mô tả để thấy REVIEW hoặc thêm noindex vào bài WordPress để thấy BLOCK. Khôi phục HTML ban đầu để nhận CLEAR. Không ghi đè báo cáo chuẩn bằng kết quả từ bản đang kiểm tra.
 
 [Chạy công cụ trên trình duyệt](https://autominhlinh.github.io/web-growth-guard/vi/#tools) · [Hướng dẫn CLI](https://github.com/autominhlinh/web-growth-guard/blob/v0.7.1/docs/quickstart-vi.md)
 

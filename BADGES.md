@@ -1,5 +1,7 @@
 # Show a real workflow result
 
+[Action v1.0.0](https://github.com/autominhlinh/web-growth-guard-action/releases/tag/v1.0.0) is the version used in these examples. The first badge tracks clean exports at the pinned commit. The second tracks deliberate failures against the release tag. A green drill means the action rejected the regressions.
+
 Choose a badge for an existing workflow. Replace OWNER, REPO, WORKFLOW.yml and BRANCH with the values for your repository. Put the Markdown in your README and open the link to verify the latest run. If you fork these examples, update the links before sharing them.
 
 **Exported HTML checks**
