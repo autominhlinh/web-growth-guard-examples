@@ -1,0 +1,53 @@
+# Web Growth Guard examples
+
+[![Exported HTML checks](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/check.yml)
+[![Regression drills](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/drills.yml/badge.svg?branch=main)](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/drills.yml)
+
+See what a pull request check catches when a template edit changes search metadata. The [Action](https://github.com/autominhlinh/web-growth-guard-action) reads fictional saved HTML under `example.invalid`. No CMS, live account or site access is required.
+
+| Example | Candidate | Change in the drill | Expected check |
+| --- | --- | --- | --- |
+| [WordPress-style post](wordpress/snapshot/journal/index.html) | Export of one article | Add a robots noindex tag | `NOINDEX` |
+| [Next.js-style static export](nextjs/snapshot/products/tea/index.html) | Product detail page | Point the canonical at the homepage | `CANONICAL_MISMATCH` |
+| [Static bilingual HTML](html/snapshot/pages/vi.html) | Two language pages and a sitemap | Remove the English return link | `HREFLANG_RECIPROCITY` |
+
+These are simulated outputs. No WordPress installation, Next.js build or JavaScript rendering runs here. In your own build, export the final HTML into a dedicated folder first. For WordPress use a sanitized export of a reviewed post. For Next.js copy the relevant routes from your static output, preserving their relative paths. For plain HTML include both translations and your own sitemap.
+
+## Copy the check
+
+The [normal workflow](.github/workflows/check.yml) tests the three untouched fixtures. Copy one fixture directory and the workflow below to a disposable public repository to try the WordPress example.
+
+```yaml
+name: Check exported HTML
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: autominhlinh/web-growth-guard-action@2b9259282a0fed59984649637cc9e70583ebdc7a
+        with:
+          snapshot: wordpress/snapshot
+          baseline: wordpress/baseline.json
+```
+
+For another example replace both occurrences of `wordpress` with `nextjs` or `html`. Before checking your own site, review the manifest and create a trusted baseline from a known-good snapshot using the [baseline instructions](https://github.com/autominhlinh/web-growth-guard-action#prepare-a-trusted-baseline). Do not upload private pages, tokens, customer data or private URLs.
+
+## Read the results
+
+The normal job fails for a new warning (REVIEW), a blocking problem (BLOCK) or a rejected input (ERROR). CLEAR allows previously reviewed warnings, including the missing sitemap declaration in the two single-page examples. [Regression drills](.github/workflows/drills.yml) create separate temporary copies on the runner. Each drill must see both the expected blocking code and a REVIEW for a missing description. Only these drills tolerate failing intermediate steps.
+
+[Add a workflow badge](BADGES.md) · [Try the browser tools](https://autominhlinh.github.io/web-growth-guard/#tools) · [Report a technical issue with fictional data](https://github.com/autominhlinh/web-growth-guard/issues/1)
+
+## Thử bằng tiếng Việt
+
+Mở một trong ba thư mục mẫu, xem tệp `manifest.json` trong `snapshot` và đối chiếu với HTML. Tệp `baseline.json` nằm ngoài thư mục đó và lưu kết quả đã kiểm tra. Trong bản sao thử nghiệm, xóa thẻ mô tả để thấy REVIEW hoặc thêm noindex vào bài WordPress để thấy BLOCK. Khôi phục HTML ban đầu để nhận CLEAR. Không ghi đè báo cáo chuẩn bằng kết quả từ bản đang kiểm tra.
+
+[Chạy công cụ trên trình duyệt](https://autominhlinh.github.io/web-growth-guard/vi/#tools) · [Hướng dẫn CLI](https://github.com/autominhlinh/web-growth-guard/blob/v0.7.1/docs/quickstart-vi.md)
+
+The synthetic bilingual fixture and baseline format come from [Web Growth Guard 0.7.1](https://github.com/autominhlinh/web-growth-guard/tree/v0.7.1/examples/demo). MIT licensed.

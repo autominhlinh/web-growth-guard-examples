@@ -1,0 +1,60 @@
+name: Regression drills
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: wordpress
+            code: NOINDEX
+          - site: nextjs
+            code: CANONICAL_MISMATCH
+          - site: html
+            code: HREFLANG_RECIPROCITY
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Copy a fixture and introduce one indexing error
+        run: python3 -I -B drill.py "${{ matrix.site }}" error
+      - id: block
+        name: Expect a blocking error
+        uses: autominhlinh/web-growth-guard-action@2b9259282a0fed59984649637cc9e70583ebdc7a
+        continue-on-error: true
+        with:
+          snapshot: candidate
+          baseline: ${{ matrix.site }}/baseline.json
+      - name: Prepare a fresh copy without a description
+        run: python3 -I -B drill.py "${{ matrix.site }}" warning
+      - id: review
+        name: Expect a new warning
+        uses: autominhlinh/web-growth-guard-action@2b9259282a0fed59984649637cc9e70583ebdc7a
+        continue-on-error: true
+        with:
+          snapshot: warning
+          baseline: ${{ matrix.site }}/baseline.json
+      - name: Check decisions and failure behavior
+        env:
+          EXPECTED: ${{ matrix.code }}
+          BLOCK: ${{ steps.block.outputs.decision }}
+          BLOCK_STATUS: ${{ steps.block.outcome }}
+          CODES: ${{ steps.block.outputs.codes }}
+          REVIEW: ${{ steps.review.outputs.decision }}
+          REVIEW_STATUS: ${{ steps.review.outcome }}
+          WARNINGS: ${{ steps.review.outputs.codes }}
+        run: |
+          test "$BLOCK" = BLOCK
+          test "$BLOCK_STATUS" = failure
+          [[ ",$CODES," == *",$EXPECTED,"* ]]
+          test "$REVIEW" = REVIEW
+          test "$REVIEW_STATUS" = failure
+          test "$WARNINGS" = DESCRIPTION_MISSING_OR_AMBIGUOUS
+          echo "Verified BLOCK ($CODES) and REVIEW ($WARNINGS)"

@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "code": "SITEMAP_NOT_DECLARED",
+      "detail": "Sitemap not checked",
+      "severity": "warning",
+      "url": "https://example.invalid"
+    }
+  ],
+  "format": "wgg-audit/v1",
+  "limitations": "Offline HTML/sitemap only; no HTTP status, response headers, robots.txt, rendered JavaScript, indexing, ranking or traffic verification.",
+  "origin": "https://example.invalid",
+  "pages": {
+    "https://example.invalid/products/tea/": {
+      "bytes": 446,
+      "sha256": "bad9f239f58ac36d73688d404c9706d487ce3473d12ec480cfe6ca347caba320"
+    }
+  },
+  "pages_expected": 1,
+  "pages_verified": 1,
+  "ruleset": "wgg-static-v1",
+  "scope_sha256": "4a1550013b39a9db6c15b5e4fd374eacb8e6b4898f91fc10dc03e947d00ac9c0",
+  "sitemap_sha256": null
+}

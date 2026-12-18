@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "code": "SITEMAP_NOT_DECLARED",
+      "detail": "Sitemap not checked",
+      "severity": "warning",
+      "url": "https://example.invalid"
+    }
+  ],
+  "format": "wgg-audit/v1",
+  "limitations": "Offline HTML/sitemap only; no HTTP status, response headers, robots.txt, rendered JavaScript, indexing, ranking or traffic verification.",
+  "origin": "https://example.invalid",
+  "pages": {
+    "https://example.invalid/journal/": {
+      "bytes": 497,
+      "sha256": "005c52710bb743beb09d7968903a2d196f7153326239a304d0b3250a8d6542e8"
+    }
+  },
+  "pages_expected": 1,
+  "pages_verified": 1,
+  "ruleset": "wgg-static-v1",
+  "scope_sha256": "cfc39b643ef37148f7dfb69284a89f769c2bf4966c2e8352af6965fe4526ede9",
+  "sitemap_sha256": null
+}

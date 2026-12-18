@@ -1,0 +1,14 @@
+{
+  "origin": "https://example.invalid",
+  "sitemap": null,
+  "pages": [
+    {
+      "url": "https://example.invalid/journal/",
+      "file": "journal/index.html",
+      "indexable": true,
+      "language": "en",
+      "canonical": "https://example.invalid/journal/",
+      "alternates": {}
+    }
+  ]
+}

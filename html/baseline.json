@@ -1,0 +1,21 @@
+{
+  "findings": [],
+  "format": "wgg-audit/v1",
+  "limitations": "Offline HTML/sitemap only; no HTTP status, response headers, robots.txt, rendered JavaScript, indexing, ranking or traffic verification.",
+  "origin": "https://example.invalid",
+  "pages": {
+    "https://example.invalid/en/": {
+      "bytes": 614,
+      "sha256": "135d86bdc8908dd40584486608c6367d6e0a213bc9c236d40f5f5e53deb5aaa5"
+    },
+    "https://example.invalid/vi/": {
+      "bytes": 614,
+      "sha256": "c632c76ce843b81c9542df63b29cb707cdd9509d8857d6eedc729de7d4ee1f6b"
+    }
+  },
+  "pages_expected": 2,
+  "pages_verified": 2,
+  "ruleset": "wgg-static-v1",
+  "scope_sha256": "1dedf94320fa7e8e1d738ef1510c3594c8e0150d5b85602c990191c1ff7d5e49",
+  "sitemap_sha256": "9d7596112ca8a34598d8cdfd480a874920b0ea3ea904349104c67886f739d206"
+}
