@@ -1,0 +1,4 @@
+/site/.astro/
+/site/dist/
+/site/node_modules/
+/site/src/env.d.ts

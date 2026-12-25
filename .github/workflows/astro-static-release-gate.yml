@@ -1,0 +1,89 @@
+name: Astro static release gate pilot
+
+on:
+  push:
+    branches: [pilot/astro-static-release-gate]
+  pull_request:
+    branches: [pilot/astro-static-release-gate]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-static-release-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candidate:
+    name: Build candidate HTML
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.18.0'
+      - name: Build Astro export
+        working-directory: astro-release-gate/site
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node ./node_modules/astro/astro.js build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: astro-candidate
+          path: astro-release-gate/site/dist/
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true
+
+  gate:
+    name: Check approved route policy
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.18.0'
+      - name: Build approved export
+        working-directory: astro-release-gate/site
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node ./node_modules/astro/astro.js build
+      - name: Download candidate export
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: astro-candidate
+          path: ${{ runner.temp }}/astro-candidate
+      - name: Evaluate approved policy
+        id: gate
+        working-directory: astro-release-gate
+        run: |
+          curl --proto '=https' --fail --silent --show-error --max-time 30 \
+            --output "$RUNNER_TEMP/wgg.whl" \
+            https://files.pythonhosted.org/packages/de/79/f5edfb3f7bd521d51aab09eac58b4f32eb5aefec5676cacc3dc62c3fd171/web_growth_guard-0.7.1-py3-none-any.whl
+          python3 -B gate.py \
+            --wheel "$RUNNER_TEMP/wgg.whl" \
+            --policy reviewed-policy.json \
+            --base site/dist \
+            --candidate "$RUNNER_TEMP/astro-candidate" \
+            --json "$RUNNER_TEMP/route-gate.json"
+      - name: Save diagnostics
+        if: ${{ always() && steps.gate.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: route-gate-report
+          path: ${{ runner.temp }}/route-gate.json
+          if-no-files-found: ignore
+          retention-days: 7

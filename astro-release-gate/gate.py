@@ -1,0 +1,158 @@
+"""Review a static export against the approved route policy and a base build."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+from urllib.parse import urlsplit
+
+WHEEL_SHA256 = "80e35e91f5384c3608a4af547522d39d057e7d58403dc2824963c5a19ed32043"
+EXIT_CODES = {"CLEAR": 0, "REVIEW": 3, "BLOCK": 2, "ERROR": 1}
+NEXT_ACTION = {
+    "NOINDEX": "Remove the restrictive robots directive if this route should stay indexed.",
+    "REQUIRED_NOINDEX_MISSING": "Restore the general robots noindex directive.",
+    "CANONICAL_MISMATCH": "Compare the generated canonical URL with the approved locale URL.",
+    "HREFLANG_EXPECTED_MISMATCH": "Check the generated alternate URLs for each declared language.",
+    "HREFLANG_RECIPROCITY": "Restore reciprocal alternate links on the affected locale routes.",
+    "HTML_UNVERIFIABLE": "Confirm the expected route is still generated as a readable HTML file.",
+    "UNREVIEWED_HTML_ROUTE": "Review the new route separately before updating the approved policy.",
+}
+
+
+def read_policy(path):
+    with path.open("rb") as source:
+        raw = source.read(1_048_577)
+    if len(raw) > 1_048_576:
+        raise ValueError("Policy exceeds 1 MiB")
+    return json.loads(raw), hashlib.sha256(raw).hexdigest()
+
+
+def load_engine(wheel):
+    if not sys.platform.startswith("linux") or sys.version_info < (3, 11):
+        raise RuntimeError("Use Linux with Python 3.11 or newer")
+    with wheel.open("rb") as source:
+        data = source.read(1_048_577)
+    if hashlib.sha256(data).hexdigest() != WHEEL_SHA256:
+        raise ValueError("Engine wheel checksum mismatch")
+    sys.path.insert(0, str(wheel))
+
+
+def check_export(root, manifest):
+    from web_growth_guard.core import Head, Snapshot, audit_snapshot, robots_tokens
+    from web_growth_guard.manifest import _html_paths
+
+    snapshot = Snapshot(root)
+    report = audit_snapshot(snapshot, manifest)
+    for page in manifest["pages"]:
+        if page["indexable"] or page["url"] not in report["pages"]:
+            continue
+        head = Head(snapshot.read(page["file"]).decode("utf-8-sig"))
+        if not robots_tokens(head.meta.get("robots", [])) & {"noindex", "none"}:
+            report["findings"].append({
+                "url": page["url"],
+                "code": "REQUIRED_NOINDEX_MISSING",
+                "severity": "error",
+                "detail": "Route policy requires a restrictive general robots directive",
+            })
+
+    declared = {page["file"] for page in manifest["pages"]}
+    extra = sorted(set(_html_paths(snapshot.root)) - declared)
+    return report, extra
+
+
+def evaluate(wheel, policy, baseline_root, candidate_root):
+    load_engine(wheel)
+    from web_growth_guard.core import compare, validate_manifest
+
+    policy = policy.resolve(strict=True)
+    baseline_root = baseline_root.resolve(strict=True)
+    candidate_root = candidate_root.resolve(strict=True)
+    if (policy.is_relative_to(baseline_root) or policy.is_relative_to(candidate_root)
+            or baseline_root.is_relative_to(candidate_root)
+            or candidate_root.is_relative_to(baseline_root)):
+        raise ValueError("Provide separate policy, base export and candidate export paths")
+
+    raw, policy_hash = read_policy(policy)
+    manifest = validate_manifest(raw)
+    if len({row["file"] for row in manifest["pages"]}) != len(manifest["pages"]):
+        raise ValueError("Map each declared route to a distinct HTML file")
+    baseline, base_extra = check_export(baseline_root, manifest)
+    if base_extra or any(finding["severity"] == "error" for finding in baseline["findings"]):
+        raise ValueError("Base export does not meet the approved route policy")
+
+    candidate, extra = check_export(candidate_root, manifest)
+    comparison = compare(baseline, candidate)
+    findings = {
+        (urlsplit(row["url"]).path or "/", row["code"], row["severity"])
+        for row in comparison["added"] + comparison["current_errors"]
+    }
+    decision = "BLOCK" if extra else comparison["decision"]
+    return {
+        "format": "wgg-static-release-gate/v1",
+        "decision": decision,
+        "policy_sha256": policy_hash,
+        "engine_version": "0.7.1",
+        "pages_expected": candidate["pages_expected"],
+        "pages_verified": candidate["pages_verified"],
+        "coverage": {"unreviewed_html": len(extra)},
+        "findings": [
+            {"location": path, "code": code, "severity": severity}
+            for path, code, severity in sorted(findings)
+        ] + [
+            {"location": path, "code": "UNREVIEWED_HTML_ROUTE", "severity": "error"}
+            for path in extra
+        ],
+    }
+
+
+def render_summary(report):
+    result = report["decision"]
+    lines = [f"## Static release gate — {result}", ""]
+    if result == "ERROR":
+        return "\n".join(lines + ["Check the base export, policy, and pinned wheel.\n"])
+    lines.extend([
+        f"Verified routes: **{report['pages_verified']}/{report['pages_expected']}**",
+        "",
+    ])
+    if report["findings"]:
+        lines.extend(["| Route or export file | Finding | Suggested check |", "| --- | --- | --- |"])
+    for row in report["findings"]:
+        path = row["location"]
+        safe = path if re.fullmatch(r"/?[A-Za-z0-9_./%-]{0,180}", path) else "(see JSON report)"
+        code = row["code"]
+        hint = NEXT_ACTION.get(code, "Review the rule on the affected route.")
+        lines.append(f"| `{safe}` | `{code}` | {hint} |")
+    if len(lines) > 4:
+        lines.append("")
+    lines.append("Scope: exported HTML and sitemap under the reviewed static route policy.")
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wheel", required=True, type=Path)
+    parser.add_argument("--policy", required=True, type=Path)
+    parser.add_argument("--base", required=True, type=Path)
+    parser.add_argument("--candidate", required=True, type=Path)
+    parser.add_argument("--json", required=True, type=Path)
+    args = parser.parse_args()
+
+    try:
+        report = evaluate(args.wheel, args.policy, args.base, args.candidate)
+    except (OSError, RuntimeError, ValueError) as error:
+        report = {"format": "wgg-static-release-gate/v1", "decision": "ERROR"}
+        print(f"Gate configuration or input error ({type(error).__name__}).", file=sys.stderr)
+
+    args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    summary = render_summary(report)
+    print(summary, end="")
+    if summary_path := os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(summary_path, "a", encoding="utf-8") as stream:
+            stream.write(summary)
+    return EXIT_CODES[report["decision"]]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

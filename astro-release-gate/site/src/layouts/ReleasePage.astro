@@ -1,0 +1,27 @@
+---
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+
+const { locale, title, preview = false } = Astro.props;
+const canonical = preview
+  ? new URL('/en/preview/', Astro.site).href
+  : getAbsoluteLocaleUrl(locale);
+const hideFromSearch = preview;
+const alternates = preview ? [] : ['en', 'vi'];
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={title} />
+    <meta name="robots" content={hideFromSearch ? 'noindex, follow' : 'index, follow'} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((language) => (
+      <link rel="alternate" hreflang={language} href={getAbsoluteLocaleUrl(language)} />
+    ))}
+  </head>
+  <body>
+    <main><h1>{title}</h1></main>
+  </body>
+</html>

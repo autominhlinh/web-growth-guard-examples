@@ -1,0 +1,36 @@
+{
+  "origin": "https://example.invalid",
+  "pages": [
+    {
+      "url": "https://example.invalid/en/",
+      "file": "en/index.html",
+      "indexable": true,
+      "canonical": "https://example.invalid/en/",
+      "language": "en",
+      "alternates": {
+        "en": "https://example.invalid/en/",
+        "vi": "https://example.invalid/vi/"
+      }
+    },
+    {
+      "url": "https://example.invalid/vi/",
+      "file": "vi/index.html",
+      "indexable": true,
+      "canonical": "https://example.invalid/vi/",
+      "language": "vi",
+      "alternates": {
+        "en": "https://example.invalid/en/",
+        "vi": "https://example.invalid/vi/"
+      }
+    },
+    {
+      "url": "https://example.invalid/en/preview/",
+      "file": "en/preview/index.html",
+      "indexable": false,
+      "canonical": "https://example.invalid/en/preview/",
+      "language": "en",
+      "alternates": {}
+    }
+  ],
+  "sitemap": "sitemap.xml"
+}
