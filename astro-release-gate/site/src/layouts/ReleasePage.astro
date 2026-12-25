@@ -5,7 +5,7 @@ const { locale, title, preview = false } = Astro.props;
 const canonical = preview
   ? new URL('/en/preview/', Astro.site).href
   : getAbsoluteLocaleUrl(locale);
-const hideFromSearch = preview || locale === 'vi';
+const hideFromSearch = preview;
 const alternates = preview ? [] : ['en', 'vi'];
 ---
 <!doctype html>
