@@ -43,7 +43,7 @@ jobs:
               console.log('- '+code+' × '+count)
               if (code === 'AUTOMATION') console.log('  Check permissions, action pins and credential access.')
             }
-            JS
+          JS
           fi
           cat verdict.json
           node - "$status" <<'JS'
