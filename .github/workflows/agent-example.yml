@@ -1,0 +1,16 @@
+name: Verify agent fixes
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - html/snapshot/**
+      - route-policy/agent.py
+      - .github/workflows/agent*.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: autominhlinh/web-growth-guard-examples/.github/workflows/agent-review.yml@d48854461c2e786a1bc32eae6fadf92fd137fae8
+    with:
+      export-path: html/snapshot
+      policy-path: html/snapshot/manifest.json

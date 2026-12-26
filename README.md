@@ -5,6 +5,8 @@
 
 See what a pull request check catches when a template edit changes search metadata. The [Action](https://github.com/autominhlinh/web-growth-guard-action) reads fictional saved HTML under `example.invalid`. No CMS, live account or site access is required.
 
+**Verify an AI-assisted fix.** [Run the agent CLI and GitHub workflow](route-policy/agent.md) to locate a metadata regression and check whether the next edit resolves it. Includes export profiles for Next.js, Astro, Laravel and WordPress.
+
 **Review a route migration.** [Use the reusable GitHub workflow](route-policy/README.md) to compare an approved policy with a proposal. [Read the anonymized case study](route-policy/case-study.md) for a bilingual page move and a reproducible fictional example.
 
 **Check a file before pushing.** Open a saved HTML example in the [free VS Code extension](https://marketplace.visualstudio.com/items?itemName=autominhlinh.web-growth-guard) and run **Web Growth Guard: Check current HTML**. The [four-file walkthrough](https://autominhlinh.github.io/web-growth-guard-vscode/guides/wordpress-seo-checks/) covers a missing hreflang return link and a staging robots tag.
