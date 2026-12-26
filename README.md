@@ -1,5 +1,7 @@
 # Web Growth Guard examples
 
+[AI Website Launch Checker](launch-checker/README.md) — Inspect a folder or ZIP offline, prepare an AI fix list and verify a rebuilt site.
+
 [Set up Codex, Claude Code or Cursor](integrations/README.md) · [Explore the 84-case benchmark](benchmark/README.md)
 
 [![Exported HTML checks](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/check.yml)
