@@ -2,6 +2,20 @@
 
 A project-scoped MCP server and CLI for [AI Website Launch Checker](../README.md). Review an export, trace affected pages, check a proposed share and pass evidence between sessions. The tools never build the site, execute project scripts, publish content or modify client settings.
 
+## Install the portable release
+
+[Download the ZIP or MCPB and checksums](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/agent-tools-v0.1.0) · [Setup for Codex, Claude Code, Cursor and other stdio clients](release/START.md)
+
+The portable kit runs on Node.js 22+ without installing npm packages. It ships the same read-only MCP server, CLI and two-project demo as this source tree. No global settings are modified. The existing Python server is a separate product and keeps its own name and version.
+
+To rebuild from a checkout after the two npm installation commands below, run the following from the launch-checker directory. The packaging step also requires Python 3.11+.
+
+```sh
+node agent-tools/release/build.mjs
+node agent-tools/release/smoke.mjs
+python3 agent-tools/release/package.py
+```
+
 ## Try two fictional projects
 
 Use Node.js 22 or 24. Run from the repository root. Installation uses npm. After installation the tools run offline. The first command installs the existing HTML parser, and the second adds the official MCP SDK in its own package.
