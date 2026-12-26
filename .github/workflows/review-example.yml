@@ -1,0 +1,28 @@
+name: Review example routes
+on:
+  pull_request:
+    paths:
+      - html/snapshot/**
+      - route-policy/**
+      - .github/workflows/route-policy.yml
+      - .github/workflows/review-example.yml
+  workflow_dispatch:
+    inputs:
+      candidate-sha:
+        description: Full commit SHA of the reviewed candidate
+        type: string
+        required: true
+      approval-digest:
+        description: Leave empty to inspect or enter the reviewed digest to export
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  review:
+    uses: autominhlinh/web-growth-guard-examples/.github/workflows/route-policy.yml@49d05f498f99b13a825a0d801fddeab46693f81d
+    with:
+      export-path: html/snapshot
+      policy-path: html/snapshot/manifest.json
+      candidate-sha: ${{ inputs.candidate-sha || '' }}
+      approval-digest: ${{ inputs.approval-digest || '' }}

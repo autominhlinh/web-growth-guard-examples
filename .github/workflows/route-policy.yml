@@ -1,0 +1,96 @@
+name: Review a route policy
+on:
+  workflow_call:
+    inputs:
+      export-path:
+        description: Directory of committed static HTML and sitemap in both revisions
+        required: true
+        type: string
+      policy-path:
+        description: Path of the route manifest in both revisions
+        required: true
+        type: string
+      candidate-sha:
+        description: Full candidate commit for a manual replay on the default branch
+        type: string
+        default: ''
+      approval-digest:
+        description: Reviewed evidence digest for a manual policy export
+        type: string
+        default: ''
+      report-name:
+        type: string
+        default: route-policy-review
+    outputs:
+      decision:
+        value: ${{ jobs.review.outputs.decision }}
+      digest:
+        value: ${{ jobs.review.outputs.digest }}
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    outputs:
+      decision: ${{ steps.evaluate.outputs.decision }}
+      digest: ${{ steps.evaluate.outputs.digest }}
+    steps:
+      - name: Select immutable revisions
+        id: refs
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+          CANDIDATE: ${{ github.event.pull_request.head.sha || inputs.candidate-sha }}
+          APPROVAL: ${{ inputs.approval-digest }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ "$EVENT" == pull_request ]]; then
+            [[ -z "$APPROVAL" ]]
+          elif [[ "$EVENT" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]]
+          else
+            echo 'Use pull_request or workflow_dispatch on the default branch.'
+            exit 1
+          fi
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ && "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]]
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "candidate=$CANDIDATE" >> "$GITHUB_OUTPUT"
+      - name: Load the implementation pinned by the caller
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: implementation
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ steps.refs.outputs.base }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ steps.refs.outputs.candidate }}
+          path: candidate
+          persist-credentials: false
+      - name: Verify exports and prepare the review receipt
+        id: evaluate
+        env:
+          EXPORT_PATH: ${{ inputs.export-path }}
+          POLICY_PATH: ${{ inputs.policy-path }}
+          APPROVAL_DIGEST: ${{ inputs.approval-digest }}
+          IMPLEMENTATION: ${{ job.workflow_sha }}
+        run: |
+          curl --proto '=https' --fail --silent --show-error --max-time 30 \
+            --output "$RUNNER_TEMP/engine.whl" \
+            https://files.pythonhosted.org/packages/de/79/f5edfb3f7bd521d51aab09eac58b4f32eb5aefec5676cacc3dc62c3fd171/web_growth_guard-0.7.1-py3-none-any.whl
+          python3 -I -B implementation/route-policy/review.py
+      - name: Save the review receipt
+        if: ${{ always() && steps.evaluate.outputs.digest != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.report-name }}
+          path: ${{ runner.temp }}/route-review/
+          retention-days: 7
+          if-no-files-found: error
