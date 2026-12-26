@@ -1,8 +1,10 @@
+import {history,dashboard} from '../recovery/history.mjs'
+import {compose} from '../recovery/merge.mjs'
 import * as vscode from 'vscode'
 import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { recover, localPreview, exportSelected } from '../recovery/recover.mjs'
+import { recover, localPreview, exportParts } from '../recovery/recover.mjs'
 
 export function recoveryCommands(ctx,target) {
   const key = 'recoverySession04'
@@ -83,19 +85,28 @@ export function recoveryCommands(ctx,target) {
     clear()
     const report=localPreview(s.root,s.vault,s.sealed)
     if(report.status==='CONFLICT')throw Error('CONFLICT')
-    const choices=report.rows.filter(r=>r.action!=='keep').map(r=>({
-      label:r.file,description:r.action,number:r.number
-    }))
+    const choices=report.rows.flatMap(r=>r.parts.map((part,index)=>({
+      label:r.file, number:r.number, index:index+1,
+      description:part.whole ? r.action+' · whole file' :
+        'Line '+part.line+' · replace '+part.removed+' with '+part.inserted+' lines',
+      detail:part.whole ? 'Single safe unit' : 'Part '+(index+1)+' of '+r.parts.length
+    })))
     if(!choices.length)return vscode.window.showInformationMessage('No recovery needed.')
     const selected=await vscode.window.showQuickPick(choices,{
-      canPickMany:true,title:'Select files to compare and export as a separate review copy',
+      canPickMany:true,title:'Select changes to compare and export as a separate review copy',
       placeHolder:'Omit leaves an agent-created file out of the copy'
     })
     if(!selected?.length)return
     clean(s.root)
-    for(const item of selected) {
-      const row=report.rows[item.number-1]
-      await vscode.commands.executeCommand('vscode.diff',previewUri(row.current),previewUri(row.text),
+    const choicesByFile=new Map()
+    for(const item of selected){
+      if(!choicesByFile.has(item.number))choicesByFile.set(item.number,[])
+      choicesByFile.get(item.number).push(item.index)
+    }
+    const selection=Array.from(choicesByFile,([number,indexes])=>({number,indexes}))
+    for(const {number,indexes} of selection) {
+      const row=report.rows[number-1]
+      await vscode.commands.executeCommand('vscode.diff',previewUri(row.current),previewUri(compose(row,indexes)),
         row.file+' · Current ↔ Proposed ('+row.action+')',{preview:false})
     }
     const answer=await vscode.window.showInformationMessage(
@@ -105,7 +116,7 @@ export function recoveryCommands(ctx,target) {
     clean(s.root)
     if(state()?.sealed!==s.sealed)throw Error('ORDER')
     const dest=path.join(storage(s.root),'preview-'+randomUUID())
-    const result=exportSelected(s.root,s.vault,s.sealed,report.plan,dest,selected.map(x=>x.number))
+    const result=exportParts(s.root,s.vault,s.sealed,report.plan,dest,selection)
     if(result.status!=='EXPORTED')throw Error('CONFLICT')
     const manifest=vscode.Uri.file(path.join(dest,'manifest.json'))
     await vscode.window.showTextDocument(manifest,{preview:false})
@@ -116,5 +127,15 @@ export function recoveryCommands(ctx,target) {
     await ctx.workspaceState.update(key,undefined)
     vscode.window.showInformationMessage('Recovery detached. Private checkpoint and export files remain in local extension storage.')
   }
-  return {checkpoint,seal,preview,detach}
+  async function checkpoints(){
+    const root=target()
+    clean(root)
+    const value=await vscode.window.showInputBox({title:'Review sealed checkpoints after how many days?',value:'30',validateInput:s=>/^[1-9]\d{0,3}$/.test(s)&&Number(s)<=3650?undefined:'Enter 1–3650 days'})
+    if(!value)return
+    clean(root)
+    const report=history(storage(root),Number(value))
+    const panel=vscode.window.createWebviewPanel('aiChangeGuard.history','Checkpoint history',vscode.ViewColumn.One,{enableScripts:false,localResourceRoots:[]})
+    panel.webview.html=dashboard(report)
+  }
+  return {checkpoint,seal,preview,detach,checkpoints}
 }

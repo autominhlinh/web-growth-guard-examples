@@ -51,7 +51,7 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   vscode.workspace.textDocuments=[];
   await commands.end();await commands.review();assert.match(warnings.pop(),/Start/);
   const other=path.join(root,'Other.tsx');
-  fs.writeFileSync(file,'my draft'); fs.writeFileSync(other,'second file');
+  fs.writeFileSync(file,'my draft\nseparator\nfooter'); fs.writeFileSync(other,'second file');
   vscode.window.showOpenDialog=async()=>[uri(file),uri(other)];
   vscode.window.showQuickPick=async rows=>[rows[0]];
   vscode.window.showWarningMessage=async (text,options,confirm)=>{warnings.push(text);return confirm;};
@@ -66,7 +66,7 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   vscode.window.showOpenDialog=async()=>[uri(path.join(alias,'Card.tsx')),uri(path.join(alias,'Other.tsx'))];
   await commands.checkpoint();
   assert.ok(state.get('recoverySession04')?.before);
-  fs.writeFileSync(file,'agent');fs.writeFileSync(other,'changed');
+  fs.writeFileSync(file,'agent\nseparator\nnew footer');fs.writeFileSync(other,'changed');
   await commands.seal();assert.ok(state.get('recoverySession04')?.sealed);
   vscode.workspace.textDocuments=[{isDirty:true}];
   await commands.preview();assert.match(warnings.pop(),/Save/);
@@ -74,10 +74,10 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   interfere=true;await commands.preview();assert.equal(manifest,undefined);assert.match(warnings.pop(),/changed/);
   interfere=false;fs.writeFileSync(other,'changed');
   assert.equal(await commands.preview(),'EXPORTED');
-  assert.deepEqual(diff,['agent','my draft']);
+  assert.deepEqual(diff,['agent\nseparator\nnew footer','my draft\nseparator\nnew footer']);
   assert.equal(JSON.parse(fs.readFileSync(manifest)).entries.length,1);
-  assert.equal(fs.readFileSync(path.join(path.dirname(manifest),'selected/Card.tsx'),'utf8'),'my draft');
+  assert.equal(fs.readFileSync(path.join(path.dirname(manifest),'selected/Card.tsx'),'utf8'),'my draft\nseparator\nnew footer');
   assert(!fs.existsSync(path.join(path.dirname(manifest),'selected/Other.tsx')));
-  assert.equal(fs.readFileSync(file,'utf8'),'agent');
+  assert.equal(fs.readFileSync(file,'utf8'),'agent\nseparator\nnew footer');
   await commands.detach();await commands.preview();assert.match(warnings.pop(),/Capture/);
 });

@@ -1,0 +1,64 @@
+{
+  "manifest_version": "0.3",
+  "name": "ai-change-guard-recovery",
+  "display_name": "AI Change Guard Recovery",
+  "version": "0.5.0",
+  "description": "Capture selected text around one agent edit and check for recovery conflicts locally.",
+  "author": {
+    "name": "Web Growth Guard contributors",
+    "url": "https://github.com/autominhlinh/web-growth-guard-examples"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/autominhlinh/web-growth-guard-examples.git"
+  },
+  "homepage": "https://github.com/autominhlinh/web-growth-guard-examples/tree/main/change-guard/recovery",
+  "documentation": "https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.5.0/change-guard/recovery/CLIENTS.md",
+  "support": "https://github.com/autominhlinh/web-growth-guard-examples/issues",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.cjs",
+        "--checkpoint-config",
+        "${user_config.config}"
+      ]
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  },
+  "tools_generated": false,
+  "keywords": [
+    "recovery",
+    "checkpoint",
+    "review"
+  ],
+  "user_config": {
+    "config": {
+      "type": "file",
+      "title": "Private recovery configuration",
+      "description": "Choose a trusted JSON file outside the project. Each task needs a new private vault. Selected text is stored locally as plaintext.",
+      "required": true
+    }
+  },
+  "tools": [
+    {
+      "name": "checkpoint_begin",
+      "description": "Capture the selected files before editing."
+    },
+    {
+      "name": "checkpoint_seal",
+      "description": "Seal the saved edit once."
+    },
+    {
+      "name": "recovery_plan",
+      "description": "Count proposed actions and conflicts without exposing file contents."
+    }
+  ]
+}

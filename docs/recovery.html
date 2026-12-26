@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Undo one AI change in a sample file while keeping later work. Try a conflict, then download the proposed copy.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>Selective recovery · AI Change Guard</title>
+<link rel="canonical" href="https://autominhlinh.github.io/web-growth-guard-examples/recovery.html">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="recovery.css">
+<script src="recovery.js" defer></script>
+</head>
+<body>
+<header><nav><a class="logo" href="./"><img width="34" height="38" src="mark.svg" alt="">AI Change Guard</a>
+<a href="./">Review challenge</a><a class="source" href="https://github.com/autominhlinh/web-growth-guard-examples/tree/main/change-guard/recovery/CLIENTS.md">Agent guide ↗</a></nav></header>
+<main>
+<p class="tag"><i></i> Interactive demo &nbsp; / &nbsp; Recovery</p>
+<h1>Undo <em>one edit.</em> Keep the rest.</h1>
+<p class="lead">An agent changed your checkout link and improved the button text. You added a note later. Restore the link without losing either edit.</p>
+<div class="grid">
+<section aria-label="Recovery controls">
+<h2>Choose what to undo</h2>
+<label><input type="checkbox" id="route" checked><span>Checkout link <small>/pay → /checkout</small></span></label>
+<label><input type="checkbox" id="copy"><span>Button text <small>Pay securely → Pay</small></span></label>
+<label><input type="checkbox" id="collision"><span>Simulate a conflict <small>Edit the same link again</small></span></label>
+<button id="reset">Reset example</button>
+</section>
+<section class="screen" aria-label="File comparison">
+<div class="bar"><strong>checkout.js</strong><span id="state"></span></div>
+<h3>Saved now</h3><pre id="current"></pre>
+<h3>Proposed copy</h3><pre id="proposal"></pre>
+<div class="end"><p role="status" id="message"></p><button id="save">Download copy ↓</button></div>
+</section>
+</div>
+<p class="note">This simulation uses a fixed sample in your browser. No uploads or access to your project. The <a href="https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.5.0">free toolkit</a> compares real checkpoints and exports to a fresh folder.</p>
+</main></body></html>

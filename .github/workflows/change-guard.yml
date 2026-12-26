@@ -41,7 +41,9 @@ jobs:
           py=python3
           if [[ "$RUNNER_OS" == Windows ]]; then py=python; fi
           "$py" package.py
-          "$py" -m zipfile -e dist/ai-change-guard-0.4.0.zip dist/extracted
+          "$py" -m zipfile -e dist/ai-change-guard-0.5.0.zip dist/extracted
+          "$py" -m zipfile -e dist/ai-change-guard-recovery-0.5.0.mcpb dist/recovery-mcp
+          node --test recovery/parts-test.mjs
           node dist/extracted/recovery/safety.mjs
           node dist/extracted/recovery/start.mjs
           node dist/extracted/demo.mjs
@@ -49,7 +51,7 @@ jobs:
           cd dist/extracted
           node framework-test.mjs
           cd ../..
-          "$py" -m zipfile -e dist/ai-change-guard-skill-0.4.0.zip dist/skill
+          "$py" -m zipfile -e dist/ai-change-guard-skill-0.5.0.zip dist/skill
           node dist/skill/ai-change-guard/scripts/guard.mjs ci ../html ../nextjs example.json > dist/trial.json || test "$?" = 1
           node -e "const r=require('./dist/trial.json'); if(r.gate!=='BLOCK'||!r.findings.some(f=>f.code==='OUT_OF_SCOPE'))process.exit(1)"
           GUARD_PACKAGE=dist/extracted node --test test.mjs

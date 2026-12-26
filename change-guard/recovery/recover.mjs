@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
-import { inverse } from './merge.mjs'
+import { inverse, segments, compose } from './merge.mjs'
 
 const fail = reason => { throw Object.assign(new Error(reason), {reason}) }
 const check = (condition, code) => { if (!condition) fail(code) }
@@ -110,6 +110,12 @@ export function exportSelected(folder, vault, token, proof, destination, numbers
   check(Array.isArray(numbers) && numbers.length && new Set(numbers).size === numbers.length, 'SELECTION')
   return operate({numbers}, 'export', folder, vault, token, proof, destination)
 }
+export function exportParts(folder,vault,token,proof,destination,selection) {
+  check(Array.isArray(selection) && selection.length>0,'SELECTION')
+  const numbers=selection.map(row=>row.number)
+  check(new Set(numbers).size===numbers.length,'SELECTION')
+  return operate({numbers,selection},'export',folder,vault,token,proof,destination)
+}
 function operate(local, mode, folder, vault, token, ...args) {
   check(['begin','seal','plan','export'].includes(mode) && folder && vault && token, 'USAGE')
   const root = directory(folder)
@@ -146,11 +152,18 @@ function operate(local, mode, folder, vault, token, ...args) {
   }
   if (mode === 'plan') {
     const result = {status:'READY',actions,plan:proof}
-    if (local) result.rows = proposed.map((p,i) => ({...p, file:files[i], current:current[i], number:i+1}))
+    if (local) result.rows = proposed.map((p,i) => ({...p, file:files[i], current:current[i], number:i+1, parts:segments(current[i],p)}))
     return result
   }
   if (local) check(local.numbers.every(n=>Number.isInteger(n) && n>=1 && n<=files.length),'SELECTION')
   check(args[0] === proof, 'STALE_PLAN')
+  const chosen=new Map()
+  if(local?.selection) for(const {number,indexes} of local.selection) {
+    const i=number-1, row=proposed[i]
+    const parts=segments(current[i],row)
+    const text=compose({...row,current:current[i],parts},indexes)
+    chosen.set(number,{indexes,text})
+  }
   const dest = fresh(args[1])
   disjoint(root,store,dest)
   mkdir(dest)
@@ -158,13 +171,15 @@ function operate(local, mode, folder, vault, token, ...args) {
   mkdir(tree)
   const entries = proposed.map(({action,text},i) => {
     if (local && !local.numbers.includes(i+1)) return null
+    const selection=chosen.get(i+1)
+    if (selection) text=selection.text
     if (text !== null) {
       const output = path.join(tree,files[i])
       fs.mkdirSync(path.dirname(output),{recursive:true,mode:0o700})
       put(output,text)
       check(read(output,limit*2) === text,'VERIFY_OUTPUT')
     }
-    return {path:files[i],action,present:text!==null}
+    return {path:files[i],action,present:text!==null,...(selection?{parts:selection.indexes}:{})}
   })
   check(digest(capture(root,files)) === digest(current),'STALE_PLAN')
   // Only a completed export has a manifest. Never write through to the source.

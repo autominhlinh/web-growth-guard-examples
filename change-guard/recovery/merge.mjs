@@ -64,3 +64,28 @@ export function inverse(before, sealed, current) {
   }
   return {action:'merge', text:base.join('')}
 }
+
+// Number independent reversals in current-file coordinates. Derive them
+// only after the full inverse has excluded all competing changes.
+export function segments(current, proposed) {
+  if (proposed.action === 'keep') return []
+  const whole = [{whole:true, line:1}]
+  if (current === null || proposed.text === null) return whole
+  const [left,right] = [current,proposed.text].map(t=>t.match(/[^\n]*\n|[^\n]+$/g)||[])
+  if (left.length > 1600 || right.length > 1600) return whole
+  const changes = edits(left,right)
+  if (!changes?.length) return whole
+  return changes.map(e=>({...e,line:e.start+1,removed:e.end-e.start,inserted:e.lines.length}))
+}
+
+export function compose(row, indexes) {
+  if (!Array.isArray(indexes) || !indexes.length || new Set(indexes).size!==indexes.length ||
+      !indexes.every(i=>Number.isInteger(i) && i>0 && i<=row.parts.length)) throw Error('SELECTION')
+  if (row.parts[0].whole) return row.text
+  const lines=row.current.match(/[^\n]*\n|[^\n]+$/g)||[]
+  for (const index of [...indexes].sort((a,b)=>b-a)) {
+    const e=row.parts[index-1]
+    lines.splice(e.start,e.end-e.start,...e.lines)
+  }
+  return lines.join('')
+}
