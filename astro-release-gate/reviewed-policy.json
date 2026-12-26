@@ -30,6 +30,14 @@
       "canonical": "https://example.invalid/en/preview/",
       "language": "en",
       "alternates": {}
+    },
+    {
+      "url": "https://example.invalid/en/archive/",
+      "file": "en/archive/index.html",
+      "indexable": false,
+      "canonical": "https://example.invalid/en/preview/",
+      "language": "en",
+      "alternates": {}
     }
   ],
   "sitemap": "sitemap.xml"
