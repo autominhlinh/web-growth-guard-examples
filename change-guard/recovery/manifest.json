@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "ai-change-guard-recovery",
   "display_name": "AI Change Guard Recovery",
-  "version": "0.5.0",
-  "description": "Capture selected text around one agent edit and check for recovery conflicts locally.",
+  "version": "0.6.0",
+  "description": "Reserve selected files across agents, capture local edits and check recovery conflicts.",
   "author": {
     "name": "Web Growth Guard contributors",
     "url": "https://github.com/autominhlinh/web-growth-guard-examples"
@@ -13,7 +13,7 @@
     "url": "https://github.com/autominhlinh/web-growth-guard-examples.git"
   },
   "homepage": "https://github.com/autominhlinh/web-growth-guard-examples/tree/main/change-guard/recovery",
-  "documentation": "https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.5.0/change-guard/recovery/CLIENTS.md",
+  "documentation": "https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.6.0/change-guard/recovery/CLIENTS.md",
   "support": "https://github.com/autominhlinh/web-growth-guard-examples/issues",
   "license": "MIT",
   "server": {
@@ -50,7 +50,7 @@
   "tools": [
     {
       "name": "checkpoint_begin",
-      "description": "Capture the selected files before editing."
+      "description": "Reserve and capture selected files before editing. Stop on BUSY."
     },
     {
       "name": "checkpoint_seal",

@@ -2,6 +2,45 @@
 
 Use Node.js 22+ from the extracted portable ZIP or the change-guard directory. Try a temporary example with `node recovery/start.mjs`. No network or project setup is required.
 
+## Try two agents in under a minute
+
+Run `node recovery/race.mjs` from the extracted portable ZIP. Node 22+ is the only requirement. The benchmark creates a disposable project, starts a writer and holds it open until two competing commands have finished. A marker checks whether a rejected writer actually ran. No model, login or network is needed.
+
+| Check | Expected |
+| --- | --- |
+| Second process selects the same file | BUSY before launch |
+| A different file is selected | SEALED while the first process is still running |
+| Export one of two edits | Later note and other edit preserved |
+| A later writer changes the same line | CONFLICT |
+| Start after the first writer finishes | Success |
+
+Exit 0 means all assertions passed. The elapsed time is informational. To report a different outcome, open a [technical issue](https://github.com/autominhlinh/web-growth-guard-examples/issues/new) with just your OS family, Node major version, release version and which check differed. Never post private paths, logs, receipts, config files or snapshots.
+
+## Configure once for repeated runs
+
+Create an empty, private local directory outside the project for sessions. In a separate trusted file such as `/private/profile.json`, list the project, that directory and saved files. Review the selection before use. Every run stores full plaintext. Never select credentials or personal data.
+
+```json
+{"root":"/work/demo","parent":"/private/sessions","files":["src/title.js"]}
+```
+
+```sh
+node recovery/protect.mjs --profile /private/profile.json -- /absolute/path/to/node /tools/approved-edit.mjs
+node recovery/timeline.mjs list /work/demo /private/sessions
+node recovery/timeline.mjs preview /work/demo /private/sessions ID
+node recovery/timeline.mjs export /work/demo /private/sessions ID PLAN /private/new-copy 1.1
+```
+
+Use an absolute path to a trusted foreground executable, then its arguments. The profile cannot specify a command. Each invocation reserves the files before capture, creates a new vault and seals the saved result when the command returns. A normal nonzero exit is preserved. Check the JSON status on stderr as a child process may also return 3. The wrapper never launches a second writer on BUSY (exit 3). Stop on ERROR or INCOMPLETE.
+
+Use the ID of a READY row, then the plan digest and part IDs from preview. Dates are local file timestamps shown in UTC. The timeline checks at most 100 direct child sessions in a trusted parent. OPEN and UNVERIFIED require manual review. A conflict or a stale plan blocks export. Older sessions without a receipt can still be inspected with the original sealed digest and parts.mjs. Never paste a local timeline into an agent prompt.
+
+## What the reservation covers
+
+Use the same physical project, the same local session parent and the same version for every cooperating writer. Separate MCP vaults must be siblings under that parent. Select whole files even when changing separate lines. Unselected files, direct edits, the low-level recover.mjs API, other storage locations and tools that ignore reservations remain outside this coordination. VS Code uses its own extension storage. A reservation is cooperative and does not grant or revoke OS permissions.
+
+A crash may leave a reservation. No expiry can prove that a writer has stopped. Pause every writer, verify no background process remains, back up the project and keep the old vaults intact. Inspect incomplete changes manually. Once all writers are stopped, move all participants together to a fresh private parent for future sessions. Never remove a live claim to force a retry. Use separate, trusted local storage with exclusive file creation. Network drives and synchronized folders are unsupported.
+
 ## Automatic boundaries for a local command
 
 Choose saved files and a new private vault outside the project. The parent folder must exist. Review every file first. Checkpoints store **full plaintext**. Avoid secrets, customer data, sync folders and shared machines. Keep a separate backup. Pause other writers and close unsaved buffers.

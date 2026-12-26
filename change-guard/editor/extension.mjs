@@ -86,6 +86,8 @@ export function activate(ctx){
         reset();
         const messages=new Map([
           ['WORKSPACE','Open one trusted local folder.'],
+          ['UNSEALED','Seal the captured edit before detaching. Keep other writers paused.'],
+          ['BUSY','A selected file is reserved by another session. Do not edit until it is released.'],
           ['ORDER','Capture files first, then seal the agent edit once before previewing.'],
           ['ACTIVE_RECOVERY','Detach the recovery checkpoint before starting a new one.'],
           ['STALE_PLAN','Files changed. Review the recovery plan again.'],

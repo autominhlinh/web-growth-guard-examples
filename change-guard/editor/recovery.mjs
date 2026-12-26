@@ -1,3 +1,5 @@
+import {reserve,finish} from '../recovery/coordinate.mjs'
+import {timeline,choose} from '../recovery/timeline.mjs'
 import {history,dashboard} from '../recovery/history.mjs'
 import {compose} from '../recovery/merge.mjs'
 import * as vscode from 'vscode'
@@ -63,15 +65,15 @@ export function recoveryCommands(ctx,target) {
     if(confirm!=='Capture files')return
     clean(root)
     const vault=path.join(storage(root),'session-'+randomUUID())
-    const {before}=recover('begin',root,vault,...names)
-    await ctx.workspaceState.update(key,{root,vault,before})
+    const {before}=reserve(root,vault,names)
+    await ctx.workspaceState.update(key,{root,vault,before,names})
     vscode.window.showInformationMessage('Checkpoint captured. Seal Agent Edit immediately after the agent saves its changes.')
   }
   async function seal() {
     const s=current(false)
     if(await vscode.window.showWarningMessage('Treat all selected file changes since capture as the agent edit? Save first and pause other writers.',{modal:true},'Seal edit')!=='Seal edit')return
     clean(s.root)
-    const {sealed}=recover('seal',s.root,s.vault,s.before)
+    const {sealed}=s.names ? finish(s.root,s.vault,s.names,s.before) : recover('seal',s.root,s.vault,s.before)
     await ctx.workspaceState.update(key,{...s,sealed})
     vscode.window.showInformationMessage('Edit sealed. Preview Recovery compares later changes with this checkpoint.')
   }
@@ -80,8 +82,22 @@ export function recoveryCommands(ctx,target) {
     cache.set(uri.toString(),text??'')
     return uri
   }
-  async function preview() {
-    const s=current(true)
+  async function browse() {
+    const root=target()
+    clean(root)
+    const rows=timeline(root,storage(root))
+    const selected=await vscode.window.showQuickPick(rows.map((r,index)=>({
+      label:r.started+' · '+r.status,
+      description:r.status==='READY'?r.parts+' parts available':'Manual review required',
+      id:r.id,index
+    })),{title:'Recovery timeline · select a ready checkpoint'})
+    if(!selected)return
+    const row=choose(rows,selected.id)
+    clean(root)
+    return compare({root,vault:row.vault,sealed:row.sealed},true)
+  }
+  async function preview() {return compare(current(true),false)}
+  async function compare(s,historical) {
     clear()
     const report=localPreview(s.root,s.vault,s.sealed)
     if(report.status==='CONFLICT')throw Error('CONFLICT')
@@ -114,7 +130,7 @@ export function recoveryCommands(ctx,target) {
       'Export selected','Keep previews')
     if(answer!=='Export selected')return
     clean(s.root)
-    if(state()?.sealed!==s.sealed)throw Error('ORDER')
+    if(!historical && state()?.sealed!==s.sealed)throw Error('ORDER')
     const dest=path.join(storage(s.root),'preview-'+randomUUID())
     const result=exportParts(s.root,s.vault,s.sealed,report.plan,dest,selection)
     if(result.status!=='EXPORTED')throw Error('CONFLICT')
@@ -123,6 +139,7 @@ export function recoveryCommands(ctx,target) {
     return 'EXPORTED'
   }
   async function detach() {
+    if(state()?.names && !state()?.sealed)throw Error('UNSEALED')
     clear()
     await ctx.workspaceState.update(key,undefined)
     vscode.window.showInformationMessage('Recovery detached. Private checkpoint and export files remain in local extension storage.')
@@ -137,5 +154,5 @@ export function recoveryCommands(ctx,target) {
     const panel=vscode.window.createWebviewPanel('aiChangeGuard.history','Checkpoint history',vscode.ViewColumn.One,{enableScripts:false,localResourceRoots:[]})
     panel.webview.html=dashboard(report)
   }
-  return {checkpoint,seal,preview,detach,checkpoints}
+  return {checkpoint,seal,preview,detach,checkpoints,browse}
 }

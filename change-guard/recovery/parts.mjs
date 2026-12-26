@@ -22,7 +22,7 @@ export function runParts([mode,root,vault,sealed,proof,output,...ids]) {
   if(result.status==='EXPORTED') return {status:result.status,selected:ids}
   return result
 }
-if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
+if(typeof WGG_SERVER==='undefined' && process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
   try {
     const report=runParts(process.argv.slice(2))
     console.log(JSON.stringify(report))
