@@ -1,9 +1,9 @@
 {
   "name": "ai-change-guard",
   "displayName": "AI Change Guard",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "autominhlinh",
-  "description": "Review working files against a local scope policy. See changed paths, missing checks and contract warnings before handoff.",
+  "description": "Review AI edits, compare read-only recovery diffs and export selected proposals without overwriting your source.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -49,6 +49,26 @@
       {
         "command": "aiChangeGuard.end",
         "title": "End Local Review",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.checkpoint",
+        "title": "Capture Recovery Checkpoint",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.seal",
+        "title": "Seal Agent Edit",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.preview",
+        "title": "Preview Recovery",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.detach",
+        "title": "Detach Recovery Checkpoint",
         "category": "AI Change Guard"
       }
     ]

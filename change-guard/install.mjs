@@ -21,6 +21,10 @@ export function install(client,project) {
   const dest=join(dir,'ai-change-guard');
   mkdirSync(dest);
   for(const name of ['scripts','agents']) mkdirSync(join(dest,name));
+  for(const name of ['recover.mjs','merge.mjs','auto.mjs']) {
+    const from=bundled?join(here,'../recovery',name):join(here,'scripts',name);
+    copyFileSync(from,join(dest,'scripts',name),constants.COPYFILE_EXCL);
+  }
   copyFileSync(guard,join(dest,'scripts/guard.mjs'),constants.COPYFILE_EXCL);
   copyFileSync(notice,join(dest,'NOTICE.txt'),constants.COPYFILE_EXCL);
   for(const file of ['agents/openai.yaml','SKILL.md'])

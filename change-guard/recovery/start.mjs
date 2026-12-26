@@ -29,7 +29,7 @@ try {
   write(live.replace('Agent edit','Your later title'))
   assert.equal(recover('plan',root,vault,sealed).status,'CONFLICT')
   console.log('4. A competing title edit stopped recovery. No files overwritten.')
-  console.log('Ready. See change-guard/recovery/README.md to select your own files.')
+  console.log('Ready. See recovery/QUICKSTART.md to select your own files.')
 } finally {
   fs.rmSync(box,{recursive:true,force:true})
 }

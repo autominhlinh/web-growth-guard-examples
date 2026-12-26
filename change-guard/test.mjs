@@ -282,3 +282,37 @@ test('stop adapter never uses user text, injected paths, repeated turns or a dif
     fs.unlinkSync(path.join(b.work,'hidden.md'));
   }
 });
+test('opt-in MCP checkpoints are scoped, ordered, redacted and preview-only',async t=>{
+  const b=box(t);
+  b.start();
+  const vault=path.join(b.dir,'vault');
+  const client=new Client({name:'safety-test',version:'1.0.0'});
+  await client.connect(new StdioClientTransport({command:process.execPath,args:[server,b.work,b.state,'--recovery',vault,'card.js']}));
+  try {
+    const tools=(await client.listTools()).tools;
+    assert.deepEqual(tools.map(x=>x.name),['review_change','checkpoint_begin','checkpoint_seal','recovery_plan']);
+    assert.deepEqual(tools.map(x=>x.annotations.readOnlyHint),[true,false,false,true]);
+    async function call(name,args={}) {
+      const r=await client.callTool({name,arguments:args});
+      assert.doesNotMatch(JSON.stringify(r),/card\.js|unshared|original|[a-f0-9]{64}/);
+      return r.structuredContent;
+    }
+    assert.equal((await call('checkpoint_seal')).reason,'SEQUENCE');
+    assert.equal((await call('checkpoint_begin',{files:['other.js']})).reason,'SCOPE');
+    assert.equal((await call('recovery_export')).reason,'SCOPE');
+    assert(!fs.existsSync(vault));
+    assert.equal((await call('checkpoint_begin')).status,'STARTED');
+    assert.equal((await call('checkpoint_begin')).reason,'SEQUENCE');
+    b.write('card.js','unshared');
+    assert.equal((await call('checkpoint_seal')).status,'SEALED');
+    assert.equal((await call('checkpoint_seal')).reason,'SEQUENCE');
+    assert.deepEqual((await call('recovery_plan')).counts,{restore:1});
+    const receipt=JSON.parse(fs.readFileSync(path.join(vault,'receipt.json')));
+    assert.match(receipt.sealed,/^[a-f0-9]{64}$/);
+    b.write('card.js','owner');
+    assert.equal((await call('recovery_plan')).status,'CONFLICT');
+    assert.equal(fs.readFileSync(path.join(b.work,'card.js'),'utf8'),'owner');
+    assert.equal((await call('review_change')).gate,'PASS');
+    assert.deepEqual(fs.readdirSync(vault).sort(),['before.json','receipt.json','sealed.json']);
+  } finally {await client.close();}
+});

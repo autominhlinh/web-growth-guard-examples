@@ -1,3 +1,4 @@
+import {recoveryCommands} from './recovery.mjs';
 import * as vscode from 'vscode';
 import {mkdirSync,mkdtempSync,realpathSync} from 'node:fs';
 import {join,relative,isAbsolute,sep} from 'node:path';
@@ -76,7 +77,7 @@ export function activate(ctx){
     vscode.window.showInformationMessage('Review detached. Private session files were retained.');
   }
   let busy=false;
-  for(const [cmd,fn] of Object.entries({start:begin,review,end})){
+  for(const [cmd,fn] of Object.entries({start:begin,review,end,...recoveryCommands(ctx,target)})){
     ctx.subscriptions.push(vscode.commands.registerCommand('aiChangeGuard.'+cmd,async()=>{
       if(busy)return;
       busy=true;
@@ -85,6 +86,11 @@ export function activate(ctx){
         reset();
         const messages=new Map([
           ['WORKSPACE','Open one trusted local folder.'],
+          ['ORDER','Capture files first, then seal the agent edit once before previewing.'],
+          ['ACTIVE_RECOVERY','Detach the recovery checkpoint before starting a new one.'],
+          ['STALE_PLAN','Files changed. Review the recovery plan again.'],
+          ['CONFLICT','Conflicting edits detected. No export was created. Compare manually.'],
+          ['UNSUPPORTED_FILE','Select supported source or document files only.'],
           ['ACTIVE','End the active review before starting another.'],
           ['MISSING','Start a local review before editing.'],
           ['UNSAVED','Save your work before running the review.']

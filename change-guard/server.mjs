@@ -1,26 +1,37 @@
+import {recoveryTools} from './recovery/tools.mjs';
 import {Server} from '@modelcontextprotocol/sdk/server/index.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {ListToolsRequestSchema, CallToolRequestSchema} from '@modelcontextprotocol/sdk/types.js';
 import {inspect, failure} from './ai-change-guard/scripts/guard.mjs';
 
 const [root,session,...extra]=process.argv.slice(2);
-if(!root || !session || extra.length) {
+let recovery;
+try {
+  if(extra.length){
+    if(extra[0]!=='--recovery' || extra.length<3) throw Error();
+    recovery=recoveryTools(root,extra[1],extra.slice(2));
+  }
+} catch { console.error('Invalid recovery configuration.');process.exit(2); }
+if(!root || !session) {
   console.error('Provide a project folder and an existing private session.');
   process.exit(2);
 }
-const server=new Server({name:'ai-change-guard',version:'0.3.0'},{capabilities:{tools:{}}});
+const server=new Server({name:'ai-change-guard',version:'0.4.0'},{capabilities:{tools:{}}});
 const tool={
   name:'review_change',
   description:'Compare one configured working copy with its saved scope and test results. Returns aggregate counts and verdict only.',
   inputSchema:{type:'object',properties:{},additionalProperties:false},
   annotations:{readOnlyHint:true, destructiveHint:false, openWorldHint:false}
 };
-server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:[tool]}));
+server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:[tool,...(recovery?.tools??[])]}));
 server.setRequestHandler(CallToolRequestSchema,async({params})=>{
   let result;
   try {
-    result=params.name!==tool.name || Object.keys(params.arguments??{}).length
-      ? {gate:'ERROR',reason:'SCOPE'} : inspect(root,session);
+    result={gate:'ERROR',reason:'SCOPE'};
+    if(!Object.keys(params.arguments??{}).length){
+      if(params.name===tool.name)result=inspect(root,session);
+      else if(recovery?.tools.some(t=>t.name===params.name))result=recovery.call(params.name);
+    }
   } catch(e) { result=failure(e); }
   return {isError:result.gate==='ERROR',content:[{type:'text',text:JSON.stringify(result)}],structuredContent:result};
 });
