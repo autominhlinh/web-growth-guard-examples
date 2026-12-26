@@ -6,7 +6,7 @@ exports.run=async()=>{
   assert.ok(extension);
   await extension.activate();
   const commands=await vscode.commands.getCommands(true);
-  for(const name of ['start','review','end'])assert.ok(commands.includes('aiChangeGuard.'+name));
+  for(const name of ['start','review','end','checkpoint','seal','preview','detach'])assert.ok(commands.includes('aiChangeGuard.'+name));
   assert.ok(extension.isActive);
-  fs.writeFileSync(process.env.GUARD_HOST_RECEIPT,JSON.stringify({vscode:vscode.version,version:extension.packageJSON.version,commands:3,active:true}));
+  fs.writeFileSync(process.env.GUARD_HOST_RECEIPT,JSON.stringify({vscode:vscode.version,version:extension.packageJSON.version,commands:7,active:true}));
 };

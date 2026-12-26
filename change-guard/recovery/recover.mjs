@@ -98,6 +98,19 @@ function load(file, expected) {
 }
 
 export function recover(mode, folder, vault, token, ...args) {
+  return operate(null, mode, folder, vault, token, ...args)
+}
+
+// Only the local editor can inspect a proposal in memory. No text is
+// included in CLI output, plan receipts or MCP responses.
+export function localPreview(folder, vault, token) {
+  return operate({}, 'plan', folder, vault, token)
+}
+export function exportSelected(folder, vault, token, proof, destination, numbers) {
+  check(Array.isArray(numbers) && numbers.length && new Set(numbers).size === numbers.length, 'SELECTION')
+  return operate({numbers}, 'export', folder, vault, token, proof, destination)
+}
+function operate(local, mode, folder, vault, token, ...args) {
   check(['begin','seal','plan','export'].includes(mode) && folder && vault && token, 'USAGE')
   const root = directory(folder)
   const store = mode === 'begin' ? fresh(vault) : directory(vault)
@@ -131,7 +144,12 @@ export function recover(mode, folder, vault, token, ...args) {
   if (actions.some(row => row.action === 'conflict')) {
     return {status:'CONFLICT',actions}
   }
-  if (mode === 'plan') return {status:'READY',actions,plan:proof}
+  if (mode === 'plan') {
+    const result = {status:'READY',actions,plan:proof}
+    if (local) result.rows = proposed.map((p,i) => ({...p, file:files[i], current:current[i], number:i+1}))
+    return result
+  }
+  if (local) check(local.numbers.every(n=>Number.isInteger(n) && n>=1 && n<=files.length),'SELECTION')
   check(args[0] === proof, 'STALE_PLAN')
   const dest = fresh(args[1])
   disjoint(root,store,dest)
@@ -139,6 +157,7 @@ export function recover(mode, folder, vault, token, ...args) {
   const tree = path.join(dest,'selected')
   mkdir(tree)
   const entries = proposed.map(({action,text},i) => {
+    if (local && !local.numbers.includes(i+1)) return null
     if (text !== null) {
       const output = path.join(tree,files[i])
       fs.mkdirSync(path.dirname(output),{recursive:true,mode:0o700})
@@ -149,10 +168,10 @@ export function recover(mode, folder, vault, token, ...args) {
   })
   check(digest(capture(root,files)) === digest(current),'STALE_PLAN')
   // Only a completed export has a manifest. Never write through to the source.
-  put(path.join(dest,'manifest.json'),JSON.stringify({version:1,plan:proof,entries},null,2))
+  put(path.join(dest,'manifest.json'),JSON.stringify({version:1,plan:proof,entries:entries.filter(Boolean)},null,2))
   return {status:'EXPORTED',actions}
 }
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+if (typeof WGG_SERVER === 'undefined' && process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   try {
     const report = recover(...process.argv.slice(2))
     console.log(JSON.stringify(report))

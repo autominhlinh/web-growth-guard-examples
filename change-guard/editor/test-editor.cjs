@@ -17,12 +17,18 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   const uri=file=>({scheme:'file',fsPath:file});
   const panel={clear(){},show(){},appendLine(){}},badge={hide(){},show(){}};
   let stale;
+  let provider,manifest,diff,interfere=false;
   const vscode={
-    workspace:{workspaceFolders:[{uri:uri(root)}],isTrusted:false,textDocuments:[],onDidChangeTextDocument:fn=>stale=fn},
-    commands:{registerCommand:(id,fn)=>commands[id.split('.')[1]]=fn},
+    env:{},EventEmitter:class{fire(){}},
+
+    workspace:{registerTextDocumentContentProvider:(_,p)=>provider=p,workspaceFolders:[{uri:uri(root)}],isTrusted:false,textDocuments:[],onDidChangeTextDocument:fn=>stale=fn},
+    commands:{executeCommand:async(cmd,left,right)=>{
+      assert.equal(cmd,'vscode.diff');
+      diff=[left,right].map(x=>provider.provideTextDocumentContent(x));
+    },registerCommand:(id,fn)=>commands[id.split('.')[1]]=fn},
     window:{createStatusBarItem:()=>badge,createOutputChannel:()=>panel,showWarningMessage:x=>warnings.push(x),
       showInformationMessage(){},showQuickPick:async a=>a[0],showOpenDialog:async()=>[uri(policy)]},
-    Uri:{file:uri},languages:{createDiagnosticCollection:()=>problems},StatusBarAlignment:{Left:0},
+    Uri:{file:uri,parse:x=>({toString:()=>x})},languages:{createDiagnosticCollection:()=>problems},StatusBarAlignment:{Left:0},
     Range:class{},Diagnostic:class{constructor(_,message,severity){Object.assign(this,{message,severity});}},
     DiagnosticSeverity:{Error:0,Warning:1}
   };
@@ -44,4 +50,29 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   await commands.review();assert.match(warnings.pop(),/Save/);
   vscode.workspace.textDocuments=[];
   await commands.end();await commands.review();assert.match(warnings.pop(),/Start/);
+  const other=path.join(root,'Other.tsx');
+  fs.writeFileSync(file,'my draft'); fs.writeFileSync(other,'second file');
+  vscode.window.showOpenDialog=async()=>[uri(file),uri(other)];
+  vscode.window.showQuickPick=async rows=>[rows[0]];
+  vscode.window.showWarningMessage=async (text,options,confirm)=>{warnings.push(text);return confirm;};
+  vscode.window.showInformationMessage=async (text,confirm)=>{
+    if(interfere && confirm)fs.writeFileSync(other,'second file');
+    return confirm;
+  };
+  vscode.window.showTextDocument=async u=>manifest=u.fsPath;
+  await commands.checkpoint();
+  fs.writeFileSync(file,'agent');fs.writeFileSync(other,'changed');
+  await commands.seal();
+  vscode.workspace.textDocuments=[{isDirty:true}];
+  await commands.preview();assert.match(warnings.pop(),/Save/);
+  vscode.workspace.textDocuments=[];
+  interfere=true;await commands.preview();assert.equal(manifest,undefined);assert.match(warnings.pop(),/changed/);
+  interfere=false;fs.writeFileSync(other,'changed');
+  assert.equal(await commands.preview(),'EXPORTED');
+  assert.deepEqual(diff,['agent','my draft']);
+  assert.equal(JSON.parse(fs.readFileSync(manifest)).entries.length,1);
+  assert.equal(fs.readFileSync(path.join(path.dirname(manifest),'selected/Card.tsx'),'utf8'),'my draft');
+  assert(!fs.existsSync(path.join(path.dirname(manifest),'selected/Other.tsx')));
+  assert.equal(fs.readFileSync(file,'utf8'),'agent');
+  await commands.detach();await commands.preview();assert.match(warnings.pop(),/Capture/);
 });

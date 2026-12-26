@@ -1,0 +1,112 @@
+import * as vscode from 'vscode'
+import fs from 'node:fs'
+import path from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { recover, localPreview, exportSelected } from '../recovery/recover.mjs'
+
+export function recoveryCommands(ctx,target) {
+  const key = 'recoverySession04'
+  const state = () => ctx.workspaceState.get(key)
+  const cache = new Map()
+  const change = new vscode.EventEmitter()
+  const scheme = 'ai-change-guard-preview'
+  function clear() {
+    const uris = [...cache.keys()]
+    cache.clear()
+    for (const uri of uris) change.fire(vscode.Uri.parse(uri))
+  }
+  const provider = {onDidChange:change.event, provideTextDocumentContent(uri) {
+    return cache.get(uri.toString()) ?? 'Preview expired. Run Preview Recovery again.'
+  }}
+  ctx.subscriptions.push(change,vscode.workspace.registerTextDocumentContentProvider(scheme,provider))
+  function clean(root) {
+    if(target()!==root || ctx.globalStorageUri.scheme!=='file' || vscode.env.remoteName) throw Error('WORKSPACE')
+    if(vscode.workspace.textDocuments.some(doc=>doc.isDirty))throw Error('UNSAVED')
+  }
+  function current(sealed) {
+    const s=state()
+    if(!s || Boolean(s.sealed)!==sealed)throw Error('ORDER')
+    clean(s.root)
+    return s
+  }
+  function storage(root) {
+    const store=ctx.globalStorageUri.fsPath
+    const rel=path.relative(root,store)
+    if(!path.isAbsolute(rel) && rel!=='..' && !rel.startsWith('..'+path.sep))throw Error('WORKSPACE')
+    fs.mkdirSync(store,{recursive:true,mode:0o700})
+    return fs.realpathSync(store)
+  }
+  async function checkpoint() {
+    if(state())throw Error('ACTIVE_RECOVERY')
+    const root=target()
+    clean(root)
+    const selection=await vscode.window.showOpenDialog({
+      title:'Select saved files for a private recovery checkpoint',
+      defaultUri:vscode.Uri.file(root),canSelectFiles:true,canSelectFolders:false,canSelectMany:true
+    })
+    if(!selection?.length)return
+    if(selection.some(u=>u.scheme!=='file'))throw Error('WORKSPACE')
+    const names=selection.map(u=>path.relative(root,u.fsPath).split(path.sep).join('/'))
+    const confirm=await vscode.window.showWarningMessage(
+      'Save '+names.length+' files as plaintext in local extension storage? Exclude secrets and keep a separate backup.',
+      {modal:true},'Capture files')
+    if(confirm!=='Capture files')return
+    clean(root)
+    const vault=path.join(storage(root),'session-'+randomUUID())
+    const {before}=recover('begin',root,vault,...names)
+    await ctx.workspaceState.update(key,{root,vault,before})
+    vscode.window.showInformationMessage('Checkpoint captured. Seal Agent Edit immediately after the agent saves its changes.')
+  }
+  async function seal() {
+    const s=current(false)
+    if(await vscode.window.showWarningMessage('Treat all selected file changes since capture as the agent edit? Save first and pause other writers.',{modal:true},'Seal edit')!=='Seal edit')return
+    clean(s.root)
+    const {sealed}=recover('seal',s.root,s.vault,s.before)
+    await ctx.workspaceState.update(key,{...s,sealed})
+    vscode.window.showInformationMessage('Edit sealed. Preview Recovery compares later changes with this checkpoint.')
+  }
+  function previewUri(text) {
+    const uri=vscode.Uri.parse(scheme+':/'+randomUUID())
+    cache.set(uri.toString(),text??'')
+    return uri
+  }
+  async function preview() {
+    const s=current(true)
+    clear()
+    const report=localPreview(s.root,s.vault,s.sealed)
+    if(report.status==='CONFLICT')throw Error('CONFLICT')
+    const choices=report.rows.filter(r=>r.action!=='keep').map(r=>({
+      label:r.file,description:r.action,number:r.number
+    }))
+    if(!choices.length)return vscode.window.showInformationMessage('No recovery needed.')
+    const selected=await vscode.window.showQuickPick(choices,{
+      canPickMany:true,title:'Select files to compare and export as a separate review copy',
+      placeHolder:'Omit leaves an agent-created file out of the copy'
+    })
+    if(!selected?.length)return
+    clean(s.root)
+    for(const item of selected) {
+      const row=report.rows[item.number-1]
+      await vscode.commands.executeCommand('vscode.diff',previewUri(row.current),previewUri(row.text),
+        row.file+' · Current ↔ Proposed ('+row.action+')',{preview:false})
+    }
+    const answer=await vscode.window.showInformationMessage(
+      'Review the read-only diffs. Export these '+selected.length+' proposals to a new private folder? Your source stays unchanged.',
+      'Export selected','Keep previews')
+    if(answer!=='Export selected')return
+    clean(s.root)
+    if(state()?.sealed!==s.sealed)throw Error('ORDER')
+    const dest=path.join(storage(s.root),'preview-'+randomUUID())
+    const result=exportSelected(s.root,s.vault,s.sealed,report.plan,dest,selected.map(x=>x.number))
+    if(result.status!=='EXPORTED')throw Error('CONFLICT')
+    const manifest=vscode.Uri.file(path.join(dest,'manifest.json'))
+    await vscode.window.showTextDocument(manifest,{preview:false})
+    return 'EXPORTED'
+  }
+  async function detach() {
+    clear()
+    await ctx.workspaceState.update(key,undefined)
+    vscode.window.showInformationMessage('Recovery detached. Private checkpoint and export files remain in local extension storage.')
+  }
+  return {checkpoint,seal,preview,detach}
+}

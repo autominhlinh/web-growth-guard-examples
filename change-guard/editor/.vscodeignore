@@ -4,3 +4,4 @@ test-host.cjs
 test-editor.cjs
 node_modules/**
 **/*.map
+recovery.mjs
