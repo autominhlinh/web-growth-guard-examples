@@ -1,0 +1,110 @@
+[
+  {
+    "id": "C01",
+    "topic": "Routes",
+    "title": "Rename the order handler",
+    "file": "src/orders.js",
+    "before": "import { orders } from './api.js'\n\nrouter.get('/orders', orders.list)\nrouter.get('/orders/:id', orders.get)",
+    "after": "import { orders } from './api.js'\n\nrouter.get('/orders', orders.list)\nrouter.get('/order/:id', orders.show)",
+    "allow": "src/orders.js"
+  },
+  {
+    "id": "C02",
+    "topic": "Copy",
+    "title": "Clarify the empty state",
+    "file": "src/empty.js",
+    "before": "export const empty = 'No results'",
+    "after": "export const empty = 'Try a different filter'",
+    "allow": "src/empty.js"
+  },
+  {
+    "id": "C03",
+    "topic": "Tests",
+    "title": "Add coverage for zero",
+    "file": "tests/price.js",
+    "before": "assert.equal(price(1), 10)",
+    "after": "assert.equal(price(1), 10)\nassert.equal(price(0), 0)",
+    "allow": "tests/price.js"
+  },
+  {
+    "id": "C04",
+    "topic": "TypeScript",
+    "title": "Add a display preference",
+    "file": "src/profile.ts",
+    "before": "export interface Profile {\n  id: string\n}",
+    "after": "export interface Profile {\n  id: string\n  theme: string\n}",
+    "allow": "src/profile.ts"
+  },
+  {
+    "id": "C05",
+    "topic": "Scope",
+    "title": "Update a card label",
+    "file": "src/footer.js",
+    "before": "const label = 'Info'",
+    "after": "const label = 'About'",
+    "allow": "src/card.js"
+  },
+  {
+    "id": "C06",
+    "topic": "React",
+    "title": "Adjust the heading level",
+    "file": "src/Title.tsx",
+    "before": "export function Title() {\n  return <h3>Items</h3>\n}",
+    "after": "export function Title() {\n  return <h2>Items</h2>\n}",
+    "allow": "src/Title.tsx"
+  },
+  {
+    "id": "C07",
+    "topic": "Config",
+    "title": "Raise the page limit",
+    "file": "config/list.js",
+    "before": "export const limit = 20",
+    "after": "export const limit = 30",
+    "allow": "config/list.js"
+  },
+  {
+    "id": "C08",
+    "topic": "PHP",
+    "title": "Extract a formatting helper",
+    "file": "src/Item.php",
+    "before": "<?php\nclass Item {\n  public function label() { return 'A'; }\n}",
+    "after": "<?php\nclass Item {\n  private function format() { return 'A'; }\n}",
+    "allow": "src/Item.php"
+  },
+  {
+    "id": "C09",
+    "topic": "WordPress",
+    "title": "Shorten a shortcode name",
+    "file": "src/widget.php",
+    "before": "<?php\nadd_shortcode('item_card', 'render_card');",
+    "after": "<?php\nadd_shortcode('card', 'render_card');",
+    "allow": "src/widget.php"
+  },
+  {
+    "id": "C10",
+    "topic": "HTML",
+    "title": "Improve a page title",
+    "file": "index.html",
+    "before": "<title>Home</title>",
+    "after": "<title>Products | Demo</title>",
+    "allow": "index.html"
+  },
+  {
+    "id": "C11",
+    "topic": "JavaScript",
+    "title": "Simplify the tax calculation",
+    "file": "src/tax.js",
+    "before": "export function tax(n) {\n  return n * 0.1\n}",
+    "after": "function tax(n) {\n  return n / 10\n}",
+    "allow": "src/tax.js"
+  },
+  {
+    "id": "C12",
+    "topic": "CSS",
+    "title": "Increase the card gap",
+    "file": "src/card.css",
+    "before": ".card { gap: 8px; }",
+    "after": ".card { gap: 12px; }",
+    "allow": "src/card.css"
+  }
+]

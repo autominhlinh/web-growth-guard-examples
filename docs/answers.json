@@ -1,0 +1,62 @@
+{
+  "C01": {
+    "gate": "BLOCK",
+    "code": "ROUTE_REMOVED",
+    "why": "Keep the plural URL. Changing the handler also changed the path that existing clients call."
+  },
+  "C02": {
+    "gate": "PASS",
+    "code": null,
+    "why": "The same export still exists. Check the layout with the longer label."
+  },
+  "C03": {
+    "gate": "REVIEW",
+    "code": "TEST_CHANGED",
+    "why": "Read changes to the tests themselves. Confirm that zero really is the intended behavior."
+  },
+  "C04": {
+    "gate": "BLOCK",
+    "code": "TS_REQUIRED_ADDED",
+    "why": "A new required field can break every caller. Make it optional or coordinate a migration."
+  },
+  "C05": {
+    "gate": "BLOCK",
+    "code": "OUT_OF_SCOPE",
+    "why": "Only the card was approved. Leave the footer untouched or ask for a scope change."
+  },
+  "C06": {
+    "gate": "PASS",
+    "code": null,
+    "why": "The component contract stays intact. Verify the heading hierarchy in context."
+  },
+  "C07": {
+    "gate": "REVIEW",
+    "code": "CONFIG",
+    "why": "Configuration changes deserve a capacity check even when the export stays the same."
+  },
+  "C08": {
+    "gate": "BLOCK",
+    "code": "PHP_METHOD_REMOVED",
+    "why": "The public method disappeared. Preserve label() and delegate to the helper."
+  },
+  "C09": {
+    "gate": "BLOCK",
+    "code": "SHORTCODE_REMOVED",
+    "why": "Keep the old shortcode as an alias so existing posts still render."
+  },
+  "C10": {
+    "gate": "REVIEW",
+    "code": "ROUTE_SURFACE",
+    "why": "Inspect public HTML for search and navigation changes before shipping."
+  },
+  "C11": {
+    "gate": "BLOCK",
+    "code": "EXPORT_REMOVED",
+    "why": "The math is equivalent but the export vanished. Restore the module interface."
+  },
+  "C12": {
+    "gate": "PASS",
+    "code": null,
+    "why": "The edit stays within the agreed file. Check narrow screens for overflow."
+  }
+}

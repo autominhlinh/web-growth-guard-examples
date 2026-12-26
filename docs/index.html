@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Review 12 realistic code changes, compare your decisions with AI Change Guard and test a coding agent with the same cases. Free and local.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>AI Change Guard · Code review challenge</title>
+<link rel="canonical" href="https://autominhlinh.github.io/web-growth-guard-examples/">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><nav><a class="logo" href="./"><img width="34" height="38" src="mark.svg" alt="">AI Change Guard</a>
+<a href="#agent">Test an agent</a><a href="https://github.com/autominhlinh/web-growth-guard-examples/tree/main/change-guard" class="source">GitHub ↗</a></nav></header>
+<main>
+<section class="stage">
+<div class="intro">
+<p class="tag"><i></i> Code review challenge</p>
+<h1>Would you <br><em>ship this</em><br> change?</h1>
+<p class="lead">Read the diff. Predict what AI Change Guard would flag. Compare your calls across 12 edits.</p>
+<a class="cta" href="https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.3.0">Get the free tools <span>↗</span></a>
+<p class="small">CLI &nbsp; / &nbsp; VS Code &nbsp; / &nbsp; Agent Skill</p>
+</div>
+<article aria-label="Code review" id="board">
+<div class="status"><span id="count">Loading…</span><span id="pts"></span></div>
+<div id="track"></div>
+<div id="question" hidden>
+<h2 id="title" tabindex="-1"></h2>
+<p class="scope">Allowed file <code id="scope"></code></p>
+<div class="editor"><div class="file"><span id="filename"></span><span id="delta"></span></div><pre id="diff" tabindex="0" aria-label="Proposed changes"></pre></div>
+<div id="choices">
+<p>What’s your call?</p>
+<div class="buttons"><button data-gate="PASS"><b>✓</b> Pass</button><button data-gate="REVIEW"><b>◉</b> Review</button><button data-gate="BLOCK"><b>⊘</b> Block</button></div>
+</div>
+<div id="result" hidden><div role="status"><strong id="decision"></strong><p id="reason"></p></div><button id="next" class="primary"></button></div>
+</div>
+<div id="score" hidden><h2 id="total" tabindex="-1"></h2><p id="detail"></p><ol id="recap"></ol><button class="primary" id="again">Try again</button> <button id="save">Save picks ↓</button></div>
+<noscript>Enable JavaScript for the quiz or use the agent instructions below.</noscript>
+</article>
+</section>
+<div class="legend"><span><b>Pass</b> No finding</span><span><b>Review</b> Inspect the change</span><span><b>Block</b> Stop and resolve</span></div>
+<section id="agent">
+<div><p class="tag">For coding agents</p><h2>Same diffs. Your agent’s turn.</h2>
+<p>Give your agent just the task file. Save its JSON reply as <code>picks.json</code> and score it from the repository root with Node.js 22+.</p>
+<a href="https://github.com/autominhlinh/web-growth-guard-examples/tree/main/challenges">Read the scoring guide ↗</a></div>
+<div class="commands"><button id="tasks" disabled>Download tasks ↓</button><code>node challenges/run.mjs score picks.json</code><a href="https://github.com/autominhlinh/web-growth-guard-examples/tree/main/skills/ai-change-guard">Use the Agent Skill ↗</a></div>
+</section>
+<footer>These synthetic examples replay verified v0.3.0 results. A pass still needs testing. Your picks stay in this tab unless you save them. <a href="https://github.com/autominhlinh/web-growth-guard-examples/issues">Report a case by ID ↗</a></footer>
+</main>
+</body></html>

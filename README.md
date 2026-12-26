@@ -1,5 +1,7 @@
 # Web Growth Guard examples
 
+[Would you ship this change?](https://autominhlinh.github.io/web-growth-guard-examples/) · Play 12 code reviews, [score an agent locally](challenges/) or [use the review skill](skills/ai-change-guard/).
+
 [AI Change Guard 0.3.0](change-guard/README.md) · Review your Git changes, Laravel routes, WordPress hooks and React contracts. [Try the VSIX, standalone Agent Skill or portable CLI](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.3.0).
 
 [Project agent tools](launch-checker/agent-tools/README.md) · Use the local MCP server or CLI to inspect builds, check proposed shares and resume a review across sessions.

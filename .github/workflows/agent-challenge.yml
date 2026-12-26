@@ -1,0 +1,30 @@
+name: Agent challenge
+on:
+  pull_request:
+    paths: ['docs/**', 'skills/**', 'challenges/**', '.github/workflows/agent-challenge.yml']
+  push:
+    branches: [main]
+    paths: ['docs/**', 'skills/**', 'challenges/**', '.github/workflows/agent-challenge.yml']
+permissions:
+  contents: read
+jobs:
+  challenge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify every verdict with the released guard
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --max-time 60 \
+            https://github.com/autominhlinh/web-growth-guard-examples/releases/download/change-guard-v0.3.0/ai-change-guard-skill-0.3.0.zip -o guard.zip
+          echo 'ea4d500b97691ca016f20b54de21b60ea892a1e642381c07a78091ba0bb1bea0  guard.zip' | sha256sum -c -
+          unzip -q guard.zip -d trusted
+          node --check project/docs/app.js
+          node project/challenges/test.mjs trusted/ai-change-guard/scripts/guard.mjs
