@@ -1,0 +1,96 @@
+name: Agent review and fix verification
+on:
+  workflow_call:
+    inputs:
+      export-path:
+        type: string
+        required: true
+      policy-path:
+        type: string
+        required: true
+      framework:
+        type: string
+        default: auto
+      report-name:
+        type: string
+        default: agent-review
+    outputs:
+      decision:
+        value: ${{ jobs.audit.outputs.decision }}
+      verification:
+        value: ${{ jobs.audit.outputs.verification }}
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    outputs:
+      decision: ${{ steps.inspect.outputs.decision }}
+      verification: ${{ steps.inspect.outputs.verification }}
+    steps:
+      - name: Check event and relative paths
+        env:
+          EVENT: ${{ github.event_name }}
+          EXPORT: ${{ inputs.export-path }}
+          POLICY: ${{ inputs.policy-path }}
+        run: |
+          [[ "$EVENT" == pull_request ]]
+          for input in "$EXPORT" "$POLICY"; do
+            [[ "$input" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*(/[a-zA-Z0-9_][a-zA-Z0-9_.-]*)*$ ]]
+          done
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: implementation
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Load the previous PR head
+        if: github.event.action == 'synchronize'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.before }}
+          path: before
+          persist-credentials: false
+      - name: Inspect static exports as data
+        id: inspect
+        env:
+          EXPORT: ${{ inputs.export-path }}
+          POLICY: ${{ inputs.policy-path }}
+          FRAMEWORK: ${{ inputs.framework }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          curl --proto '=https' --fail --silent --show-error --max-time 30 \
+            --output "$RUNNER_TEMP/engine.whl" \
+            https://files.pythonhosted.org/packages/de/79/f5edfb3f7bd521d51aab09eac58b4f32eb5aefec5676cacc3dc62c3fd171/web_growth_guard-0.7.1-py3-none-any.whl
+          prior=()
+          if [[ "$ACTION" == synchronize ]]; then
+            prior=(--before "before/$EXPORT")
+          fi
+          result="$RUNNER_TEMP/agent-review.json"
+          status=0
+          python3 -I -B implementation/route-policy/agent.py \
+            --wheel "$RUNNER_TEMP/engine.whl" --framework "$FRAMEWORK" \
+            --base "baseline/$EXPORT" --policy "baseline/$POLICY" \
+            --project candidate --export "candidate/$EXPORT" "${prior[@]}" > "$result" || status=$?
+          jq -r '"decision=\(.decision)", "verification=\(.verification.result // "INITIAL")"' "$result" >> "$GITHUB_OUTPUT"
+          jq -r '"## Agent review · \(.decision)", "", "Fix verification · \(.verification.result // "initial review")", "", (.findings[]? | "- **\(.code)** · \(.action)")' "$result" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Upload redacted report
+        if: always() && steps.inspect.outputs.decision != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.report-name }}
+          path: ${{ runner.temp }}/agent-review.json
+          retention-days: 7
+          if-no-files-found: error
