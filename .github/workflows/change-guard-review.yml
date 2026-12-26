@@ -31,14 +31,21 @@ jobs:
           JSON
           status=0
           node baseline/change-guard/ai-change-guard/scripts/guard.mjs ci baseline candidate policy.json > verdict.json || status=$?
+          # The candidate tree is data only. Use the trusted base for future runs.
+          if test -f baseline/change-guard/recovery/explain.mjs; then
+            node baseline/change-guard/recovery/explain.mjs verdict.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            node - <<'JS' >> "$GITHUB_STEP_SUMMARY"
+            const report = require('./verdict.json')
+            console.log('### AI Change Guard · '+report.gate)
+            for (const {code,count} of report.findings) {
+              if (!/^[A-Z0-9_]+$/.test(code) || !Number.isSafeInteger(count)) process.exit(1)
+              console.log('- '+code+' × '+count)
+              if (code === 'AUTOMATION') console.log('  Check permissions, action pins and credential access.')
+            }
+            JS
+          fi
           cat verdict.json
-          {
-            echo '### AI Change Guard · base revision'
-            echo 'The review is advisory for intended workflow edits. Inspect every finding before merging.'
-            echo '```json'
-            cat verdict.json
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
           node - "$status" <<'JS'
           const r = require('./verdict.json');
           const exit = {PASS:0,UNCHANGED:0,REVIEW:3,BLOCK:1}[r.gate];

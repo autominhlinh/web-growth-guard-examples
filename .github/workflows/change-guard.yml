@@ -33,6 +33,9 @@ jobs:
           npm ci --ignore-scripts --no-fund --no-audit
           npm --prefix ../launch-checker ci --ignore-scripts --no-fund --no-audit
           npm --prefix ../launch-checker/agent-tools ci --ignore-scripts --no-fund --no-audit
+          node recovery/start.mjs
+          node --test recovery/test.mjs
+          node recovery/benchmark-test.mjs
           node build.mjs
           node --test editor/test-editor.cjs
           py=python3
