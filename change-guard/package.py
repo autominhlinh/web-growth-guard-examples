@@ -5,9 +5,9 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
-ZIP = DIST / "ai-change-guard-0.2.0.zip"
+ZIP = DIST / "ai-change-guard-0.3.0.zip"
 FILES = [
-    "hooks.mjs", "HOOKS.md", "README.md", "action.yml", "review-pr.yml", "example.json", "demo.mjs", "install.mjs",
+    "framework-test.mjs", "hooks.mjs", "HOOKS.md", "README.md", "action.yml", "review-pr.yml", "example.json", "demo.mjs", "install.mjs",
     "ai-change-guard/SKILL.md", "ai-change-guard/agents/openai.yaml",
     "ai-change-guard/scripts/guard.mjs", "benchmark.mjs",
 ]
@@ -17,14 +17,21 @@ sources["LICENSE"] = ROOT.parent / "LICENSE"
 for p in ["server.cjs", "NOTICE.txt"]:
     sources[p] = DIST / p
 
-with ZipFile(ZIP, "w") as archive:
-    for name, source in sorted(sources.items()):
-        if not source.is_file() or source.resolve() != source:
-            raise ValueError(name)
-        info = ZipInfo(name, (2026, 1, 1, 0, 0, 0))
-        info.create_system = 3
-        info.external_attr = 0o100644 << 16
-        archive.writestr(info, source.read_bytes().replace(b"\r\n", b"\n"))
-checksum = sha256(ZIP.read_bytes()).hexdigest()
-(DIST / "SHA256SUMS").write_bytes(f"{checksum}  {ZIP.name}\n".encode())
-print(checksum, ZIP.name)
+def bundle(file, entries):
+    with ZipFile(file, "w") as archive:
+        for name, source in sorted(entries.items()):
+            if not source.is_file() or source.resolve() != source:
+                raise ValueError(name)
+            info = ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, source.read_bytes().replace(b"\r\n", b"\n"))
+    return f"{sha256(file.read_bytes()).hexdigest()}  {file.name}\n"
+
+
+skill = {name: source for name, source in sources.items() if name.startswith("ai-change-guard/")}
+for name in ["LICENSE", "NOTICE.txt"]:
+    skill["ai-change-guard/" + name] = sources[name]
+checks = bundle(ZIP, sources) + bundle(DIST / "ai-change-guard-skill-0.3.0.zip", skill)
+(DIST / "SHA256SUMS").write_bytes(checks.encode())
+print(checks, end="")

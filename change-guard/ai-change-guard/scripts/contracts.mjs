@@ -1,3 +1,4 @@
+import {phpContracts,typedContracts} from './frameworks.mjs';
 import {createRequire} from 'node:module';
 const parse = typeof WGG_BUNDLE==='undefined'
   ? createRequire(import.meta.url)('acorn').parse
@@ -58,13 +59,15 @@ function jsonContracts(source,add){
 
 // Only type labels and one-way identifiers go in a private session.
 export function contracts(file,data){
-  if(!/\.(c?js|mjs|json)$/i.test(file))return null;
+  if(!/\.(c?js|mjs|json|php|[cm]?ts|tsx|jsx)$/i.test(file))return null;
   if(data.length>512*1024) return {incomplete:true};
   const result=[];
   const add=(kind,value)=>result.push(kind+' '+key(value));
   try {
     const text=new TextDecoder('utf8',{fatal:true}).decode(data);
     if(/\.json$/i.test(file))jsonContracts(text,add);
+    else if(/\.php$/i.test(file))phpContracts(text,add);
+    else if(/\.([cm]?ts|tsx|jsx)$/i.test(file))typedContracts(file,text,add);
     else javascript(text,add);
     if(result.length>2000)return {incomplete:true};
     return result.sort();
@@ -79,7 +82,10 @@ export function contractChanges(before=[],after=[]){
   for(const [id,n] of balance){
     if(!n)continue;
     const type=id.split(' ')[0];
-    const breaking=n<0?['ROUTE','API','FIELD','EXPORT'].includes(type):type==='REQUIRED';
+    const breaking=n<0
+      ? ['ROUTE','API','FIELD','EXPORT','PHP_METHOD','PHP_FUNCTION','SHORTCODE','WP_REST',
+        'WP_PERMISSION','BLOCK_TYPE','POST_TYPE','TAXONOMY','COMPONENT','TS_FIELD'].includes(type)
+      : ['REQUIRED','TS_REQUIRED','DESTRUCTIVE_SCHEMA','WP_DELETE'].includes(type);
     flags.set(type+(n<0?'_REMOVED':'_ADDED'),breaking?'BLOCK':'REVIEW');
   }
   return [...flags];

@@ -1,0 +1,64 @@
+name: Change Guard self-review
+on:
+  pull_request:
+    paths: ['change-guard/**', '.github/workflows/change-guard*.yml']
+permissions:
+  contents: read
+jobs:
+  self-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Run the base revision against the proposed merge
+        run: |
+          npm --prefix baseline/change-guard ci --ignore-scripts --no-fund --no-audit
+          cat > policy.json <<'JSON'
+          {"allow":["change-guard/","README.md",".github/workflows/change-guard.yml",".github/workflows/change-guard-review.yml"],"protect":["change-guard/.env"],"checks":[],"maxChanges":36}
+          JSON
+          status=0
+          node baseline/change-guard/ai-change-guard/scripts/guard.mjs ci baseline candidate policy.json > verdict.json || status=$?
+          cat verdict.json
+          {
+            echo '### AI Change Guard · base revision'
+            echo 'The review is advisory for intended workflow edits. Inspect every finding before merging.'
+            echo '```json'
+            cat verdict.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          node - "$status" <<'JS'
+          const r = require('./verdict.json');
+          const exit = {PASS:0,UNCHANGED:0,REVIEW:3,BLOCK:1}[r.gate];
+          if (exit !== Number(process.argv[2]) || !Array.isArray(r.findings)) process.exit(1);
+          const blocks = r.findings.filter(f=>f.severity==='BLOCK');
+          if (blocks.some(f=>f.code!=='AUTOMATION') || (r.gate==='BLOCK' && !blocks.length)) process.exit(1);
+          if (r.gate==='REVIEW' || r.gate==='BLOCK') console.log('::warning::Read the Change Guard verdict before merging.');
+          JS
+      - name: Enforce the workflow exception boundary
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          def sensitive(folder):
+              root = Path(folder)
+              names = {'.github','.gitlab','.claude','.agents','.cursor','.vscode','.codex'}
+              return {p.relative_to(root):p.read_bytes() for p in root.rglob('*')
+                      if not p.is_symlink() and p.is_file() and not {'.git','node_modules'}.intersection(p.relative_to(root).parts)
+                      and (names.intersection(s.lower() for s in p.relative_to(root).parts) or p.name.lower() in ('agents.md','claude.md'))}
+          a,b=sensitive('baseline'),sensitive('candidate')
+          allowed={Path('.github/workflows/change-guard.yml'),Path('.github/workflows/change-guard-review.yml')}
+          if any(a.get(p)!=b.get(p) and p not in allowed for p in a.keys() | b.keys()):
+              raise SystemExit('Unapproved automation change')
+          PY

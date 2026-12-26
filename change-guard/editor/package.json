@@ -1,0 +1,56 @@
+{
+  "name": "ai-change-guard",
+  "displayName": "AI Change Guard",
+  "version": "0.3.0",
+  "publisher": "autominhlinh",
+  "description": "Review working files against a local scope policy. See changed paths, missing checks and contract warnings before handoff.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/autominhlinh/web-growth-guard-examples.git",
+    "directory": "change-guard/editor"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Testing",
+    "Other"
+  ],
+  "keywords": [
+    "agent",
+    "scope",
+    "review",
+    "Laravel",
+    "React"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "main": "./extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiChangeGuard.start",
+        "title": "Start a Local Review",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.review",
+        "title": "Check Saved Changes",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.end",
+        "title": "End Local Review",
+        "category": "AI Change Guard"
+      }
+    ]
+  }
+}

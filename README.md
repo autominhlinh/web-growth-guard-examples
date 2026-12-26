@@ -1,6 +1,6 @@
 # Web Growth Guard examples
 
-[AI Change Guard 0.2.0](change-guard/README.md) · Keep staged work safe, review JavaScript and API changes, and get one optional reminder before an agent finishes. [Download for Windows, macOS and Linux](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.2.0)
+[AI Change Guard 0.3.0](change-guard/README.md) · Review your Git changes, Laravel routes, WordPress hooks and React contracts. [Try the VSIX, standalone Agent Skill or portable CLI](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.3.0).
 
 [Project agent tools](launch-checker/agent-tools/README.md) · Use the local MCP server or CLI to inspect builds, check proposed shares and resume a review across sessions.
 

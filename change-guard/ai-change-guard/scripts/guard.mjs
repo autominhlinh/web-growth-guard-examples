@@ -105,6 +105,8 @@ export function compare(before,after,spec,protectedEdits=[],proofs=[],show=false
     for(const [code,severity] of contractChanges(old.get(p),current.get(p)))issue(code,severity);
     if (!matches(rules.allow,p)) issue('OUT_OF_SCOPE');
     if (matches(blocked,p.normalize('NFC').toLowerCase())) issue('PROTECTED');
+    if (/(^|\/)(wp-config\.php|\.env\.production)$/i.test(p))issue('SITE_CONFIG');
+    if (/(^|\/)(wp-content\/(plugins|themes)\/|app\/Http\/Controllers\/)|(^|\/)(functions|web|api)\.php$/i.test(p))issue('FRAMEWORK_SURFACE','REVIEW');
     if (prior.has(p) || priorKeys.has(p.normalize('NFC').toLowerCase())) issue('PREEXISTING_EDIT');
     if (/(^|\/)(\.env($|\.)|[^/]*\.(pem|key|pfx)$|\.npmrc$|\.netrc$|credentials\.json$)/i.test(p)) issue('CREDENTIAL_PATH');
     if (/(^|\/)(migrations?|data|backups?|uploads?)\/|\.(sql|sqlite3?|db|dump)$/i.test(p)) issue('DATA');
@@ -125,12 +127,12 @@ export function compare(before,after,spec,protectedEdits=[],proofs=[],show=false
   });
   const findings=[...flags.values()];
   const gate=findings.some(f=>f.severity==='BLOCK')?'BLOCK':findings.length?'REVIEW':changes.length?'PASS':'UNCHANGED';
-  return {schema:2,gate,...(git?{git:gitCounts(git.now)}:{}),changed:changes.length,protectedEdits:prior.size,findings,evidence,
+  return {schema:3,gate,...(git?{git:gitCounts(git.now)}:{}),changed:changes.length,protectedEdits:prior.size,findings,evidence,
     ...(show?{changes}:{} )};
 }
 
 const fingerprint=(tree,state)=>state?digest([tree,state.head,state.index]):digest(tree);
-function start(dir,target,config,clean,useGit=false) {
+export function start(dir,target,config,clean,useGit=false) {
   const root=folder(dir), base=path.join(folder(path.dirname(path.resolve(target))),path.basename(path.resolve(target)));
   separate(root,base);
   const rules=policy(load(config)), before=snapshot(root);
@@ -142,7 +144,7 @@ function start(dir,target,config,clean,useGit=false) {
   }
   const git=useGit?gitState(root):null;
   if(git)prior=[...new Set([...git.staged,...git.unstaged,...git.untracked])];
-  const record={schema:2,project:hash(root),before,rules,prior,git};
+  const record={schema:3,project:hash(root),before,rules,prior,git};
   requireThat(Buffer.byteLength(JSON.stringify(record))<=8*1024**2,'LIMIT');
   fs.mkdirSync(base,{mode:0o700});
   fs.writeFileSync(path.join(base,'baseline.json'),JSON.stringify(record),{flag:'wx',mode:0o600});
@@ -152,7 +154,7 @@ function session(dir,target) {
   const root=folder(dir), base=folder(target);
   separate(root,base);
   const record=load(path.join(base,'baseline.json'));
-  requireThat(record.schema===2 && record.project===hash(root),'WRONG_PROJECT');
+  requireThat(record.schema===3 && record.project===hash(root),'WRONG_PROJECT');
   const id=digest(record), rules=policy(record.rules);
   const files=fs.readdirSync(base).filter(s=>/^proof-\d{6}\.json$/.test(s)).sort();
   requireThat(files.length<=1000,'LIMIT');
