@@ -3,7 +3,7 @@ const byId = id => document.getElementById(id)
 const route = byId('route'), copy = byId('copy'), collision = byId('collision')
 const save = byId('save')
 function sample(link, text) {
-  return "const url = '/" + link + "';\nconst currency = 'USD';\nconst label = '" + text + "';\n// Keep the receipt for your records.\n"
+  return "const url = '/" + link + "';\nconst currency = 'USD';\nconst label = '" + text + "';\n\n// Keep the receipt for your records.\n"
 }
 function render() {
   const count = Number(route.checked) + Number(copy.checked)
