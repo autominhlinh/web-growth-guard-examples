@@ -11,6 +11,41 @@ HERE = Path(__file__).resolve().parent
 WHEEL = Path(sys.argv.pop(1)).resolve()
 
 
+def make_baseline(root):
+    """Keep the trusted unit-test input independent of the PR's example export."""
+    (root / "pages").mkdir(parents=True)
+    origin = "https://example.invalid"
+    urls = {lang: f"{origin}/{lang}/" for lang in ("en", "vi")}
+    alternates = "".join(
+        f'<link rel="alternate" hreflang="{lang}" href="{url}">\n'
+        for lang, url in urls.items()
+    )
+    pages = []
+    for lang, url in urls.items():
+        filename = f"pages/{lang}.html"
+        pages.append(dict(url=url, file=filename, indexable=True, canonical=url,
+                          language=lang, alternates=urls))
+        (root / filename).write_text(
+            f'<!doctype html><html lang="{lang}"><head>\n'
+            f'<title>Example directory ({lang})</title>\n'
+            '<meta name="description" content="A synthetic community directory.">\n'
+            '<meta property="og:title" content="Example directory">\n'
+            '<meta property="og:description" content="Synthetic directory">\n'
+            f'<meta property="og:image" content="{origin}/preview.png">\n'
+            f'<link rel="canonical" href="{url}">\n{alternates}'
+            '</head><body><h1>Synthetic directory</h1></body></html>\n',
+            encoding="utf-8",
+        )
+    (root / "manifest.json").write_text(
+        json.dumps(dict(origin=origin, pages=pages, sitemap="sitemap.xml")), encoding="utf-8"
+    )
+    entries = "".join(f"<url><loc>{url}</loc></url>" for url in urls.values())
+    (root / "sitemap.xml").write_text(
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>',
+        encoding="utf-8",
+    )
+
+
 class ReviewTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -20,8 +55,9 @@ class ReviewTests(unittest.TestCase):
         self.project = self.root / "project"
         self.current = self.project / "dist"
         self.before = self.root / "before"
-        for path in (self.base, self.before, self.current):
-            shutil.copytree(HERE.parent / "html/snapshot", path)
+        make_baseline(self.base)
+        for path in (self.before, self.current):
+            shutil.copytree(self.base, path)
         self.policy = self.base / "manifest.json"
         self.package = self.project / "package.json"
         self.package.write_text('{"dependencies":{"astro":"1"}}')
