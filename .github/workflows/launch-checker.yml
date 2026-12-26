@@ -1,0 +1,35 @@
+name: Launch Checker
+on:
+  push:
+    branches: [main]
+    paths:
+      - launch-checker/**
+      - .github/workflows/launch-checker.yml
+  pull_request:
+    paths:
+      - launch-checker/**
+      - .github/workflows/launch-checker.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        node: [22, 24]
+    defaults:
+      run:
+        working-directory: launch-checker
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: python3 package.py
