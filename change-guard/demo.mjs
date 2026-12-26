@@ -6,6 +6,8 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 
 const cli=fileURLToPath(new URL('./ai-change-guard/scripts/guard.mjs',import.meta.url));
+const [report,...extra]=process.argv.slice(2);
+if(extra.length || (report && !report.endsWith('.html')))throw new Error('Use node demo.mjs [new-report.html]');
 const box=fs.mkdtempSync(path.join(tmpdir(),'change-guard-'));
 const project=path.join(box,'project'), session=path.join(box,'state'), policy=path.join(box,'task.json');
 function step(expected,op,...args) {
@@ -29,6 +31,7 @@ try {
   step('BLOCK','review');
   fs.writeFileSync(path.join(project,'billing.json'),'{}');
   step('BLOCK','review');
+  if(report)step('BLOCK','report',path.resolve(report));
 } finally {
   fs.rmSync(box,{recursive:true,force:true});
 }

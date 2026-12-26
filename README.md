@@ -1,6 +1,6 @@
 # Web Growth Guard examples
 
-[AI Change Guard](change-guard/README.md) · Try a one-command demo, protect unfinished edits and check whether an agent tested the current files. Includes a project skill, CLI, read-only MCP tool and composite action.
+[AI Change Guard 0.2.0](change-guard/README.md) · Keep staged work safe, review JavaScript and API changes, and get one optional reminder before an agent finishes. [Download for Windows, macOS and Linux](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.2.0)
 
 [Project agent tools](launch-checker/agent-tools/README.md) · Use the local MCP server or CLI to inspect builds, check proposed shares and resume a review across sessions.
 

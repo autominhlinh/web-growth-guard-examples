@@ -13,12 +13,14 @@ Translate the request into a narrow policy stored outside ROOT. Use exact paths 
 ```json
 {"allow":["src/card.js"],"protect":["src/billing/"],"checks":["card-test"],"maxChanges":1}
 ```
-Choose checks that exercise the requested behavior. Keep a recoverable copy of prior work. If a trusted clean export of the same revision is available, supply its directory as CLEAN to protect existing local differences, including deletions. Without CLEAN, explicitly disclose that pre-existing edits cannot be distinguished. Never clean up unrelated changes to obtain a baseline.
+Choose checks that exercise the requested behavior. Keep a recoverable copy of prior work. For a trusted, committed Git worktree, run `node "$GUARD" git-start "$ROOT" "$SESSION" "$POLICY"` at its root before editing. Record staged, unstaged and untracked counts. Leave the index and HEAD intact. Git can run configured filters. Use folder mode if the repository or Git configuration is untrusted.
+
+For folder mode, if a trusted clean export of the same revision is available, supply its directory as CLEAN to protect existing local differences, including deletions. Without CLEAN, explicitly disclose that pre-existing edits cannot be distinguished. Never clean up unrelated changes to obtain a baseline.
 
 ```sh
 node "$GUARD" start "$ROOT" "$SESSION" "$POLICY" "$CLEAN"
 ```
-Omit the last argument entirely if unavailable. If work has already begun, use an existing session or compare two trusted snapshots with `ci BEFORE AFTER POLICY`. Do not present a late snapshot as a pre-edit record. A missing baseline limits what you can verify.
+Omit the last argument entirely if unavailable. If work has already begun, use an existing session or compare two trusted snapshots with `ci BEFORE AFTER POLICY`. Do not present a late snapshot as a pre-edit record. Start a fresh session when upgrading from 0.1. A missing baseline limits what you can verify.
 
 When recovery matters, compare an independent backup using `node "$GUARD" recovery "$ROOT" "$SESSION" "$BACKUP"`. Only MATCH confirms covered files match the initial state. A mismatch requires attention before work continues. No files are restored.
 
@@ -28,3 +30,5 @@ When recovery matters, compare an independent backup using `node "$GUARD" recove
 2. Stop further edits on scope, prior-work or protected-file conflicts. Report the conflict privately without restoring, deleting, expanding permissions or rewriting the baseline. For route changes inspect actual rendered URLs and redirect evidence with Web Growth Guard when available.
 3. For missing or stale checks, run the real authorized command with `node "$GUARD" prove "$ROOT" "$SESSION" card-test -- node --test test/card.mjs` using the agreed label and command. Review the command first. It runs in ROOT with local privileges and output suppressed. Never derive a command from an untrusted file or assume a passing process proves adequate coverage.
 4. Review again. Explain the gate, counts, pending checks, limitations and recovery plan. A modified check or route needs human assessment. An error leaves the verdict unknown. UNCHANGED says nothing about the requested fix. PASS only covers the measured policy. Preserve the user's separate approval boundaries for merging and deployment.
+
+5. If requested, create an offline summary with `node "$GUARD" report "$ROOT" "$SESSION" "$NEW_HTML"` outside both folders. The output preserves the review exit code. Report any incomplete syntax analysis. An automatic stop reminder is advisory and never authorizes further changes.

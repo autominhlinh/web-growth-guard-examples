@@ -6,17 +6,17 @@ Review a local coding task with a small file policy. Keep an independent clean r
 
 ## Try it in 30 seconds
 
-Use Node.js 22 or newer. From this directory or the extracted [offline ZIP](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.1.0), run
+Use Node.js 22 or newer. The [portable ZIP for Windows, macOS and Linux](https://github.com/autominhlinh/web-growth-guard-examples/releases/download/change-guard-v0.2.0/ai-change-guard-0.2.0.zip) includes the JavaScript parser and MCP SDK. In a source checkout, first run `npm ci --ignore-scripts` in this directory and follow the build steps below before installing the skill. From this directory or the extracted [offline ZIP](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.2.0), run
 
 ```sh
-node demo.mjs
+node demo.mjs my-first-review.html
 ```
 
-The demo creates a temporary card component setting and changes it from one column to two. A real check clears the missing evidence warning. Changing the value again makes that evidence stale. Editing an unrelated billing file adds a second blocker. Everything in the demo is fictional.
+Open the new HTML file locally or print it to PDF. Use a fresh filename or omit it for console output only. The demo creates a temporary card component setting and changes it from one column to two. A real check clears the missing evidence warning. Changing the value again makes that evidence stale. Editing an unrelated billing file adds a second blocker. Everything in the demo is fictional.
 
 ## Install one project skill
 
-Review the files first. Choose **one** line and replace the project path. The CLI and installer require no npm install.
+Review the files first. Choose **one** line and replace the project path. The ZIP needs no npm install.
 
 ```sh
 node install.mjs codex /path/to/project
@@ -25,6 +25,34 @@ node install.mjs cursor /path/to/project
 ```
 
 This creates a new `ai-change-guard` directory inside the project's `.agents/skills`, `.claude/skills` or `.cursor/skills`. Existing skills are preserved. Install before capturing a baseline. In clients with skill support, try “Use ai-change-guard to change only the card layout. Preserve my local edits. Verify the card test before handing back.” See the [skill instructions](ai-change-guard/SKILL.md) for the decision process. Client discovery varies by version.
+
+## Protect a Git worktree
+
+Start a **new** session for this version. Keep the tool and session outside the worktree. Use a trusted, committed Git root with an approved policy such as [example.json](example.json). For example, in Bash
+
+```sh
+G=ai-change-guard/scripts/guard.mjs
+node "$G" git-start ../work ../session example.json
+# Make the agreed edit in ../work. Keep Git staging and commit separate.
+node "$G" review ../work ../session
+node "$G" report ../work ../session ../change-review.html
+```
+
+In PowerShell, use `$G = 'ai-change-guard/scripts/guard.mjs'` and the same Node commands. The standalone report omits paths, rule labels, code and Git object IDs. It retains the review exit status, refuses overwrites and has no external assets or scripts.
+
+Git mode protects staged, unstaged and untracked work already present. A file may count in two categories. Renames protect both ends. A later change to HEAD or the index blocks handoff even when working files match. Checks are tied to both states. Git mode runs read-only Git commands without optional locks. Git may invoke locally configured filters. Only use it with trusted repositories and settings. Start before editing. Use folder mode for untrusted snapshots or repositories without a commit.
+
+Git mode requires regular tracked files and a complete index. Conflicts, submodules, links, sparse or assume-unchanged entries and diagnostics can stop capture. Git-ignored files have no prior-edit classification from Git. The regular snapshot still checks covered files, including ignored files. Work on a quiet copy and retain a real backup.
+
+## Optional stop reminders
+
+Use [the project hook examples](HOOKS.md) for Codex, Claude Code or Cursor. A reminder requests one follow-up when a scoped review needs attention. A hook never stages, restores, commits, tests or deploys. The ZIP does not install hooks automatically.
+
+## What changed in the code?
+
+The local Acorn parser compares JavaScript function names, parameter shapes, named exports and literal HTTP calls on app, router or server. JSON checks cover paths in OpenAPI JSON and fields in common object schemas. Lost API operations, literal routes, named exports or schema fields and new required fields block review. A changed function signature needs manual review. Only digests of recognized symbols are stored. No project code is evaluated by the parser.
+
+These checks cover selected syntax. Dynamic routes, re-exports, TypeScript, JSX, YAML, generated code and runtime behavior need independent review. Changed JS or JSON inputs above 512 KiB, with parse errors or too many symbols, receive ANALYSIS_INCOMPLETE. Files outside these formats still receive path checks.
 
 ## Run a guarded edit
 
@@ -68,32 +96,33 @@ The single tool `review_change` takes no arguments. It returns aggregate counts,
 Compare two disjoint export folders with `node ai-change-guard/scripts/guard.mjs ci BEFORE AFTER POLICY`. The [example policy](example.json) deliberately has no command checks. Run test jobs separately. The stateless action cannot satisfy evidence labels, so a nonempty checks list blocks. Example step for a Linux job with Node.js 22+, separate folders and a policy from the trusted base
 
 ```yaml
-- uses: autominhlinh/web-growth-guard-examples/change-guard@change-guard-v0.1.0
+- uses: autominhlinh/web-growth-guard-examples/change-guard@change-guard-v0.2.0
   with:
     before: baseline
     after: candidate
     policy: baseline/guard-policy.json
 ```
 
-Pin the action to its reviewed full commit SHA in production. Use read-only permissions, disable persisted checkout credentials and keep candidate code out of privileged jobs. The action does not execute candidate scripts or publish comments.
+Pin the action to its reviewed full commit SHA in production. Use read-only permissions, disable persisted checkout credentials and keep candidate code out of privileged jobs. The repository action installs the locked parser with lifecycle scripts disabled. The extracted ZIP runs offline. The action does not execute candidate scripts or publish comments.
 
 ## What the evidence means
 
 - Work on stable, local trees you control. Avoid concurrent writers. This is a review aid. It cannot prevent writes, detect changes undone between scans, determine authorship or stop someone who can tamper with the session.
 - Covered files include untracked and ignored files except entries named `.git` and `node_modules` (case insensitive). Empty directories, timestamps, ownership and ACLs are outside coverage. File bytes and executable bits count. Unsupported names, links, special files or limits fail the scan. Limits are 20,000 entries, 48 directory levels, 16 MiB per file, 256 MiB total and an 8 MiB baseline.
 - Keep sessions private. They contain paths, hashes, rules and check metadata. Reports omit paths by default. There is no network client or telemetry in the scanner. Avoid sharing reports without review.
-- Only `prove` runs a command. Use an approved executable and arguments. It inherits local permissions and environment, has no built-in timeout and suppresses output. Run untrusted code separately in isolation. Each check records the observed exit and a digest of the command and file state. The latest result per label counts. Changes to covered files during a check invalidate it. Labels are user-selected and command suitability needs human review.
+- Only `prove` runs an operator-supplied check. Use an approved executable and arguments. It inherits local permissions and environment, has no built-in timeout and suppresses output. Run untrusted code separately in isolation. Each check records the observed exit and a digest of the command and file state. The latest result per label counts. Changes to covered files during a check invalidate it. Labels are user-selected and command suitability needs human review.
 - A PASS does not authorize a merge or deployment. No auto-restore, automatic upload, secret content scan or security guarantee.
 
-A complete example is available in [the PR workflow template](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.1.0/change-guard/review-pr.yml). Place your reviewed policy on the base branch before enabling the workflow.
+A complete example is available in [the PR workflow template](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.2.0/change-guard/review-pr.yml). Place your reviewed policy on the base branch before enabling the workflow.
 
 ## Reproduce the benchmark
 
-`node benchmark.mjs` runs **34 deterministic synthetic cases** covering path boundaries, additions, deletions, protected edits, sensitive filenames, mode changes, stale checks and ordinary edits. Each asserts an expected verdict and, when specified, the reason. These tests measure regression behavior on known examples. They provide no field accuracy estimate.
+`node benchmark.mjs` runs **46 deterministic synthetic cases** covering path boundaries, additions, deletions, protected edits, sensitive filenames, mode changes, stale checks and ordinary edits. Each asserts an expected verdict and, when specified, the reason. These tests measure regression behavior on known examples. They provide no field accuracy estimate.
 
 For the SDK integration tests and ZIP, use a repository checkout. Run the following from `change-guard` with Node.js 22 or 24 and Python 3.11+.
 
 ```sh
+npm ci --ignore-scripts --no-fund --no-audit
 npm --prefix ../launch-checker ci --ignore-scripts --no-audit --no-fund
 npm --prefix ../launch-checker/agent-tools ci --ignore-scripts --no-audit --no-fund
 node build.mjs

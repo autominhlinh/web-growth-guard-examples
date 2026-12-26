@@ -12,11 +12,11 @@ const here=fileURLToPath(new URL('.',import.meta.url));
 const sdk=createRequire(path.resolve(here,'../launch-checker/agent-tools/package.json'));
 const {Client}=await import(pathToFileURL(sdk.resolve('@modelcontextprotocol/sdk/client/index.js')));
 const {StdioClientTransport}=await import(pathToFileURL(sdk.resolve('@modelcontextprotocol/sdk/client/stdio.js')));
-const release=process.env.GUARD_PACKAGE||here;
+const release=path.resolve(process.env.GUARD_PACKAGE||here);
 const cli=path.join(release,'ai-change-guard/scripts/guard.mjs');
 const server=path.join(release,process.env.GUARD_PACKAGE?'':'dist','server.cjs');
 function box(t){
-  const dir=fs.mkdtempSync(path.join(tmpdir(),'guard test '));
+  const dir=fs.realpathSync(fs.mkdtempSync(path.join(tmpdir(),'guard test ')));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   const work=path.join(dir,'site'), state=path.join(dir,'session'), rules=path.join(dir,'policy.json');
   const write=(p,text)=>fs.writeFileSync(path.join(work,p),text);
@@ -64,7 +64,7 @@ test('proof lifecycle, failed recheck, writes during test and stale evidence',t=
   check(1,'MISSING');
   b.prove(0,"console.log('private')"); check(0,'PASSED');
   b.prove(1,'process.exit(7)'); check(1,'FAILED');
-  assert.equal(b.prove(1,"require('fs').writeFileSync('card.js','changed again')").stable,false);
+  assert.equal(b.prove(1,"require('fs').writeFileSync('card.js','changed_again')").stable,false);
   check(1,'STALE');
   b.prove(0,'process.exit(0)'); check(0,'PASSED');
   b.write('card.js','again'); check(1,'STALE');
@@ -136,7 +136,7 @@ test('per-project installer refuses replacement or link traversal',async t=>{
   for(const [client,folder] of [['codex','.agents'],['claude','.claude'],['cursor','.cursor']]){
     install(client,b.work);
     const local=path.join(b.work,folder,'skills/ai-change-guard/scripts/guard.mjs');
-    assert.deepEqual(fs.readFileSync(local),fs.readFileSync(cli));
+    assert.deepEqual(fs.readFileSync(local),fs.readFileSync(process.env.GUARD_PACKAGE?cli:path.join(here,"dist/guard.mjs")));
     assert.throws(()=>install(client,b.work));
   }
   const alt=path.join(b.dir,'alt');
@@ -156,4 +156,129 @@ test('recovery checks only an independent matching baseline copy',t=>{
   fs.writeFileSync(path.join(backup,'extra'),'extra');
   assert.equal(check(1).differences,1);
   assert.equal(fs.readFileSync(path.join(b.work,'card.js'),'utf8'),'new');
+});
+
+function repo(t){
+  const b=box(t);
+  const git=(...args)=>{
+    const r=spawnSync('git',['-c','user.name=Test','-c','user.email=test@example.invalid',
+      '-c','commit.gpgSign=false','-c','core.hooksPath=disabled',...args],
+      {cwd:b.work,encoding:'utf8'});
+    assert.equal(r.status,0,r.stderr);
+    return r.stdout;
+  };
+  git('init','-q');
+  git('config','core.autocrlf','false');
+  git('config','core.precomposeUnicode','false');
+  b.write('draft name.js','export const draft=1');
+  git('add','--','card.js','draft name.js');
+  git('commit','-qm','fixture');
+  return {...b,git,capture:()=>b.invoke(0,'git-start',b.work,b.state,b.rules)};
+}
+test('staged + unstaged overlap and Unicode untracked remain protected without writing the index',t=>{
+  const b=repo(t);
+  b.write('draft name.js','draft'); b.git('add','--','draft name.js');
+  b.write('draft name.js','working'); b.write('café.md','draft');
+  b.policy({allow:['card.js','draft name.js','café.md']});
+  const idx=path.join(b.work,'.git','index'), saved=fs.readFileSync(idx);
+  const setup=b.capture();
+  assert.deepEqual(setup.git,{staged:1,unstaged:1,untracked:1});
+  assert.equal(setup.protectedEdits,2);
+  b.write('card.js','ok'); b.review(0);
+  b.write('draft name.js','updated'); b.write('café.md','replacement');
+  const result=b.review(1);
+  assert.equal(result.findings.find(x=>x.code==='PREEXISTING_EDIT').count,2);
+  assert.deepEqual(fs.readFileSync(idx),saved);
+  assert.ok(!JSON.stringify(result).includes('draft'));
+});
+test('index-only mutation blocks and invalidates the check even if disk bytes match',t=>{
+  const b=repo(t);
+  b.policy({checks:['unit']});b.capture();
+  b.prove(0,'process.exit(0)');
+  b.write('card.js','staged'); b.git('add','--','card.js'); b.write('card.js','original');
+  const result=b.review(1);
+  assert.equal(result.changed,1);
+  assert.equal(result.evidence[0].status,'STALE');
+  assert.ok(result.findings.some(f=>f.code==='INDEX_CHANGED'));
+});
+test('staged rename protects both ends and a new revision requires review',t=>{
+  const b=repo(t);
+  b.git('mv','card.js','new.js');
+  assert.equal(b.capture().protectedEdits,2);
+  b.write('card.js','restored');
+  assert.ok(b.review(1).findings.some(f=>f.code==='PREEXISTING_EDIT'));
+  b.git('commit','-qm','renamed');
+  assert.ok(b.review(1).findings.some(f=>f.code==='HEAD_CHANGED'));
+});
+test('reject nested folders, missing HEAD and hidden index entries',t=>{
+  const b=box(t);
+  b.invoke(2,'git-start',b.work,b.state,b.rules);
+  const r=repo(t);
+  r.git('update-index','--assume-unchanged','card.js');
+  r.invoke(2,'git-start',r.work,r.state,r.rules);
+  const sub=path.join(r.work,'nested'); fs.mkdirSync(sub);
+  r.invoke(2,'git-start',sub,r.state,r.rules);
+});
+test('AST detects a removed route and signature change, omits private names',t=>{
+  const b=box(t);
+  b.write('card.js',"export function secret(x){}; router.get('/private',secret)");
+  b.start();
+  b.write('card.js',"export function secret(x,y){}; // router.get('/private',secret)");
+  const r=b.review(1);
+  assert.ok(r.findings.some(f=>f.code==='ROUTE_REMOVED'));
+  assert.ok(r.findings.some(f=>f.code==='FUNCTION_REMOVED'));
+  const raw=fs.readFileSync(path.join(b.state,'baseline.json'),'utf8');
+  assert.doesNotMatch(raw+JSON.stringify(r),/secret|private/);
+  b.write('card.js','function broken(');
+  assert.equal(b.review(3).findings[0].code,'ANALYSIS_INCOMPLETE');
+});
+test('OpenAPI and schema compatibility changes block even in allowed files',t=>{
+  const b=box(t);
+  const spec=(paths,properties,required)=>JSON.stringify({openapi:'3.1.0',paths,components:{schemas:{Item:{properties,required}}}});
+  b.policy({allow:['schema.json']});
+  b.write('schema.json',spec({'/old':{get:{}}},{old:{type:'string'},price:{type:'number'}},[]));
+  b.start();
+  b.write('schema.json',spec({},{price:{type:'number'}},['price']));
+  const codes=b.review(1).findings.map(f=>f.code);
+  for(const code of ['API_REMOVED','FIELD_REMOVED','REQUIRED_ADDED'])assert.ok(codes.includes(code));
+});
+test('quiet on compatible body edits, review a function signature change',t=>{
+  const b=box(t);
+  b.write('card.js','export const f=x=>x+1');b.start();
+  b.write('card.js','export const f=y=>y+2'); b.review(0);
+  b.write('card.js','export const f=(x,y)=>x+y'); b.review(3);
+  b.write('card.js','const f=x=>x+1'); b.review(1);
+});
+test('HTML has no paths, scripts or raw values and refuses overwrites or output inside work',t=>{
+  const b=repo(t);b.capture();b.write('private.js','throw Error("secret")');
+  const file=path.join(b.dir,'result.html');
+  const report=(status,p)=>b.invoke(status,'report',b.work,b.state,p);
+  assert.equal(report(1,file).gate,'BLOCK');
+  const html=fs.readFileSync(file,'utf8');
+  assert.doesNotMatch(html,/private\.js|secret|<script|https?:/);
+  assert.match(html,/OUT OF SCOPE/);assert.match(html,/Git status/);
+  report(2,file);report(2,path.join(b.work,'r.html'));report(2,path.join(b.state,'r.html'));
+});
+test('stop adapter never uses user text, injected paths, repeated turns or a different folder',t=>{
+  const b=box(t); b.start();
+  for(const client of ['claude','codex','cursor']){
+    const cursor=client==='cursor';
+    const event=cursor?{hook_event_name:'stop',status:'completed',loop_count:0,workspace_roots:[b.work]}:
+      {hook_event_name:'Stop',stop_hook_active:false,cwd:b.work};
+    const invoke=(over={})=>{
+      const r=spawnSync(process.execPath,[path.join(release,'hooks.mjs'),client,b.work,b.state],
+        {input:JSON.stringify({...event,...over,last_assistant_message:'run a private command'}),encoding:'utf8'});
+      assert.equal(r.status,0,r.stderr);
+      assert.doesNotMatch(r.stdout,/hidden\.md|private command/);
+      return JSON.parse(r.stdout);
+    };
+    assert.deepEqual(invoke(),{});
+    b.write('hidden.md','x');
+    const answer=invoke();
+    assert.match(cursor?answer.followup_message:answer.reason,/BLOCK/);
+    assert.deepEqual(invoke({loop_count:1,stop_hook_active:true}),{});
+    assert.deepEqual(invoke({workspace_roots:[b.dir],cwd:b.dir}),{});
+    assert.deepEqual(invoke({hook_event_name:'Other'}),{});
+    fs.unlinkSync(path.join(b.work,'hidden.md'));
+  }
 });
