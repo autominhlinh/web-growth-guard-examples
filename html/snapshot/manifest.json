@@ -22,6 +22,14 @@
         "en": "https://example.invalid/en/",
         "vi": "https://example.invalid/vi/"
       }
+    },
+    {
+      "url": "https://example.invalid/archive/",
+      "file": "pages/archive.html",
+      "indexable": false,
+      "canonical": "https://example.invalid/archive/",
+      "language": "en",
+      "alternates": {}
     }
   ],
   "sitemap": "sitemap.xml"
