@@ -5,13 +5,14 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
-ZIP = DIST / "ai-change-guard-0.1.0.zip"
+ZIP = DIST / "ai-change-guard-0.2.0.zip"
 FILES = [
-    "README.md", "action.yml", "review-pr.yml", "example.json", "demo.mjs", "install.mjs",
+    "hooks.mjs", "HOOKS.md", "README.md", "action.yml", "review-pr.yml", "example.json", "demo.mjs", "install.mjs",
     "ai-change-guard/SKILL.md", "ai-change-guard/agents/openai.yaml",
     "ai-change-guard/scripts/guard.mjs", "benchmark.mjs",
 ]
 sources = {p: ROOT / p for p in FILES}
+sources["ai-change-guard/scripts/guard.mjs"] = DIST / "guard.mjs"
 sources["LICENSE"] = ROOT.parent / "LICENSE"
 for p in ["server.cjs", "NOTICE.txt"]:
     sources[p] = DIST / p

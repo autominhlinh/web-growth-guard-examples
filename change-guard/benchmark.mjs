@@ -49,4 +49,19 @@ verify('budget',compare([],['a','b','c'].map(x=>['src/'+x,'',0]),policy),'BLOCK'
 verify('missing',compare([],[],{...policy,checks:['unit']}),'BLOCK','CHECK_MISSING');
 verify('old proof',compare([],[],{...policy,checks:['unit']},[],[{label:'unit',state:'old',passed:true}]),'BLOCK','CHECK_STALE');
 verify('rename',compare([['src/a','A',0]],[['docs/a','A',0]],policy),'BLOCK','DELETION');
+verify('protected case alias',compare([],[['src/Billing/key','x',0]],policy),'BLOCK','PROTECTED');
+verify('prior normalized name',compare([],[['docs/cafe\u0301','x',0]],policy,['docs/café']),'BLOCK','PREEXISTING_EDIT');
+const git={head:'a',index:[],staged:[],unstaged:[],untracked:[]};
+for (const [key,value,code] of [['index',[['src/a','b','mode']],'INDEX_CHANGED'],['head','b','HEAD_CHANGED']]){
+  verify(code,compare([],[],policy,[],[],false,{start:git,now:{...git,[key]:value}}),'BLOCK',code);
+}
+for(const [type,kind,gate] of [
+  ['API','REMOVED','BLOCK'],['ROUTE','REMOVED','BLOCK'],['FIELD','REMOVED','BLOCK'],
+  ['EXPORT','REMOVED','BLOCK'],['REQUIRED','ADDED','BLOCK'],['FUNCTION','REMOVED','REVIEW'],
+  ['ROUTE','ADDED','REVIEW'],['EXPORT','ADDED','REVIEW']
+]){
+  const symbol=[type+' abc'];
+  const row=(hash,surface)=>[['src/a.js',hash,0,surface]];
+  verify(type,compare(row('a',kind==='REMOVED'?symbol:[]),row('b',kind==='ADDED'?symbol:[]),policy),gate,type+'_'+kind);
+}
 console.log(JSON.stringify({suite:'synthetic-policy',passed:count}));

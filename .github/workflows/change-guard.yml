@@ -9,11 +9,15 @@ permissions:
   contents: read
 jobs:
   guard:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 5
     strategy:
       matrix:
         node: [22, 24]
+        os: [ubuntu-24.04, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -25,14 +29,17 @@ jobs:
       - name: Build and test the offline package
         working-directory: change-guard
         run: |
+          npm ci --ignore-scripts --no-fund --no-audit
           npm --prefix ../launch-checker ci --ignore-scripts --no-fund --no-audit
           npm --prefix ../launch-checker/agent-tools ci --ignore-scripts --no-fund --no-audit
           node build.mjs
-          python3 package.py
-          unzip -q dist/ai-change-guard-0.1.0.zip -d "$RUNNER_TEMP/guard"
-          node "$RUNNER_TEMP/guard/demo.mjs"
-          node "$RUNNER_TEMP/guard/benchmark.mjs"
-          GUARD_PACKAGE="$RUNNER_TEMP/guard" node --test test.mjs
+          py=python3
+          if [[ "$RUNNER_OS" == Windows ]]; then py=python; fi
+          "$py" package.py
+          "$py" -m zipfile -e dist/ai-change-guard-0.2.0.zip dist/extracted
+          node dist/extracted/demo.mjs
+          node dist/extracted/benchmark.mjs
+          GUARD_PACKAGE=dist/extracted node --test test.mjs
       - name: Create a synthetic pair
         run: |
           mkdir -p before/src after/src

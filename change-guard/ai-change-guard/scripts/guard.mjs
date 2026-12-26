@@ -1,3 +1,6 @@
+import {gitState,gitCounts} from './git.mjs';
+import {contracts,contractChanges} from './contracts.mjs';
+import {render} from './report.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -63,7 +66,8 @@ export function snapshot(root) {
       const data=fs.readFileSync(file);
       const end=fs.lstatSync(file);
       requireThat(end.size===data.length && end.ctimeMs===st.ctimeMs && end.ino===st.ino,'UNSTABLE');
-      tree.push([key,hash(data),st.mode & 0o111]);
+      const shape=contracts(key,data);
+      tree.push([key,hash(data),st.mode & 0o111,...(shape?[shape]:[])]);
     }
   }
   walk(root,'',0);
@@ -75,18 +79,33 @@ function delta(before,after) {
   return [...new Set([...a.keys(),...b.keys()])].sort().filter(p=>a.get(p)!==b.get(p))
     .map(p=>({path:p,kind:!b.has(p)?'delete':!a.has(p)?'add':'edit'}));
 }
-export function compare(before,after,spec,protectedEdits=[],proofs=[],show=false) {
+export function compare(before,after,spec,protectedEdits=[],proofs=[],show=false,git=null) {
   const rules=policy(spec), changes=delta(before,after), prior=new Set(protectedEdits);
+  const priorKeys=new Set([...prior].map(p=>p.normalize('NFC').toLowerCase()));
+  const blocked=rules.protect.map(p=>p.normalize('NFC').toLowerCase());
   const flags=new Map();
   const flag=(code,severity)=>flags.set(code,{code,severity,count:1+(flags.get(code)?.count||0)});
+  const shapes=tree=>new Map(tree.map(([p,,,surface])=>[p,surface]));
+  const old=shapes(before), current=shapes(after);
+  const staged=new Set();
+  if(git){
+    if(git.start.head!==git.now.head) flag('HEAD_CHANGED','BLOCK');
+    const byPath=new Map(changes.map(change=>[change.path,change]));
+    for(const entry of delta(git.start.index,git.now.index)){
+      staged.add(entry.path);
+      if(!byPath.has(entry.path))changes.push(entry);
+    }
+  }
   if (changes.length>rules.maxChanges) flag('CHANGE_BUDGET','BLOCK');
   for(const item of changes) {
     const {path:p,kind}=item;
     const codes=[];
     function issue(code,severity='BLOCK') { codes.push(code); flag(code,severity); }
+    if(staged.has(p)) issue('INDEX_CHANGED');
+    for(const [code,severity] of contractChanges(old.get(p),current.get(p)))issue(code,severity);
     if (!matches(rules.allow,p)) issue('OUT_OF_SCOPE');
-    if (matches(rules.protect,p)) issue('PROTECTED');
-    if (prior.has(p)) issue('PREEXISTING_EDIT');
+    if (matches(blocked,p.normalize('NFC').toLowerCase())) issue('PROTECTED');
+    if (prior.has(p) || priorKeys.has(p.normalize('NFC').toLowerCase())) issue('PREEXISTING_EDIT');
     if (/(^|\/)(\.env($|\.)|[^/]*\.(pem|key|pfx)$|\.npmrc$|\.netrc$|credentials\.json$)/i.test(p)) issue('CREDENTIAL_PATH');
     if (/(^|\/)(migrations?|data|backups?|uploads?)\/|\.(sql|sqlite3?|db|dump)$/i.test(p)) issue('DATA');
     if (/(^|\/)(\.github|\.gitlab|\.claude|\.agents|\.cursor|\.vscode|\.codex)\/|(^|\/)(AGENTS|CLAUDE)\.md$/i.test(p)) issue('AUTOMATION');
@@ -97,7 +116,7 @@ export function compare(before,after,spec,protectedEdits=[],proofs=[],show=false
     if (/(^|\/)(__tests__|tests?|spec)\//i.test(p) || /\.(spec|test)\./i.test(p)) issue('TEST_CHANGED','REVIEW');
     item.codes=codes;
   }
-  const state=digest(after);
+  const state=fingerprint(after,git?.now);
   const evidence=rules.checks.map(label=>{
     const proof=proofs.findLast(e=>e.label===label);
     const status=!proof?'MISSING':proof.state!==state?'STALE':proof.passed===true?'PASSED':'FAILED';
@@ -106,11 +125,12 @@ export function compare(before,after,spec,protectedEdits=[],proofs=[],show=false
   });
   const findings=[...flags.values()];
   const gate=findings.some(f=>f.severity==='BLOCK')?'BLOCK':findings.length?'REVIEW':changes.length?'PASS':'UNCHANGED';
-  return {schema:1,gate,changed:changes.length,protectedEdits:prior.size,findings,evidence,
+  return {schema:2,gate,...(git?{git:gitCounts(git.now)}:{}),changed:changes.length,protectedEdits:prior.size,findings,evidence,
     ...(show?{changes}:{} )};
 }
 
-function start(dir,target,config,clean) {
+const fingerprint=(tree,state)=>state?digest([tree,state.head,state.index]):digest(tree);
+function start(dir,target,config,clean,useGit=false) {
   const root=folder(dir), base=path.join(folder(path.dirname(path.resolve(target))),path.basename(path.resolve(target)));
   separate(root,base);
   const rules=policy(load(config)), before=snapshot(root);
@@ -120,17 +140,19 @@ function start(dir,target,config,clean) {
     separate(root,ref); separate(base,ref);
     prior=delta(snapshot(ref),before).map(x=>x.path);
   }
-  const record={schema:1,project:hash(root),before,rules,prior};
+  const git=useGit?gitState(root):null;
+  if(git)prior=[...new Set([...git.staged,...git.unstaged,...git.untracked])];
+  const record={schema:2,project:hash(root),before,rules,prior,git};
   requireThat(Buffer.byteLength(JSON.stringify(record))<=8*1024**2,'LIMIT');
   fs.mkdirSync(base,{mode:0o700});
   fs.writeFileSync(path.join(base,'baseline.json'),JSON.stringify(record),{flag:'wx',mode:0o600});
-  return {gate:'CAPTURED',files:before.length,protectedEdits:prior.length,reference:Boolean(clean)};
+  return {gate:'CAPTURED',files:before.length,protectedEdits:prior.length,reference:Boolean(clean),...(git?{git:gitCounts(git)}:{})};
 }
 function session(dir,target) {
   const root=folder(dir), base=folder(target);
   separate(root,base);
   const record=load(path.join(base,'baseline.json'));
-  requireThat(record.schema===1 && record.project===hash(root),'WRONG_PROJECT');
+  requireThat(record.schema===2 && record.project===hash(root),'WRONG_PROJECT');
   const id=digest(record), rules=policy(record.rules);
   const files=fs.readdirSync(base).filter(s=>/^proof-\d{6}\.json$/.test(s)).sort();
   requireThat(files.length<=1000,'LIMIT');
@@ -143,7 +165,8 @@ function session(dir,target) {
 }
 export function inspect(dir,target,show=false) {
   const {root,record,rules,proofs}=session(dir,target);
-  return compare(record.before,snapshot(root),rules,record.prior,proofs,show);
+  const git=record.git?{start:record.git,now:gitState(root)}:null;
+  return compare(record.before,snapshot(root),rules,record.prior,proofs,show,git);
 }
 function recovery(dir,target,backup) {
   const {root,base,record}=session(dir,target);
@@ -153,12 +176,13 @@ function recovery(dir,target,backup) {
   return {gate:differences?'BLOCK':'MATCH',differences};
 }
 function prove(dir,target,label,sep,exe,...args) {
-  const {base,root,id,rules,proofs}=session(dir,target);
+  const {base,root,id,rules,proofs,record}=session(dir,target);
   requireThat(rules.checks.includes(label) && sep==='--' && exe,'CHECK_ARGUMENTS');
   requireThat(proofs.length<1000,'LIMIT');
-  const state=digest(snapshot(root));
+  const readState=()=>fingerprint(snapshot(root),record.git?gitState(root):null);
+  const state=readState();
   const result=spawnSync(exe,args,{cwd:root,stdio:'ignore',shell:false});
-  const stable=state===digest(snapshot(root));
+  const stable=state===readState();
   const passed=stable && result.status===0 && !result.error;
   const entry={label,state,session:id,passed,exit:result.status,stable,commandHash:digest([exe,...args])};
   fs.writeFileSync(path.join(base,'proof-'+String(proofs.length).padStart(6,'0')+'.json'),
@@ -166,6 +190,17 @@ function prove(dir,target,label,sep,exe,...args) {
   return {gate:passed?'RECORDED':'BLOCK',stable,exit:result.status};
 }
 function main([op,...args]) {
+  if(op==='git-start' && args.length===3)return start(...args,null,true);
+  if(op==='report' && args.length===3){
+    const [root,base,file]=args;
+    const parent=folder(path.dirname(path.resolve(file)));
+    const output=path.join(parent,path.basename(file));
+    separate(folder(root),output); separate(folder(base),output);
+    requireThat(/\.html$/i.test(output),'OUTPUT');
+    const report=inspect(root,base);
+    fs.writeFileSync(output,render(report),{flag:'wx',mode:0o600});
+    return report;
+  }
   if(op==='start' && [3,4].includes(args.length)) return start(...args);
   if(op==='review' && (args.length===2 || (args.length===3 && args[2]==='--paths')))
     return inspect(args[0],args[1],args.length===3);

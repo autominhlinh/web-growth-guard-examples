@@ -22,4 +22,7 @@ runs:
       run: |
         set -euo pipefail
         node -e 'if (+process.versions.node.split(".")[0] < 22) process.exit(2)'
+        if [[ -f "$GUARD_HOME/package-lock.json" ]]; then
+          (cd "$GUARD_HOME" && npm ci --silent --ignore-scripts --no-fund --no-audit)
+        fi
         node "$GUARD_HOME/ai-change-guard/scripts/guard.mjs" ci "$BASE_DIR" "$NEW_DIR" "$RULES_FILE"
