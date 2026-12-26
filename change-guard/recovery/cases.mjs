@@ -1,0 +1,63 @@
+import {readFileSync} from 'node:fs'
+const demo = name => JSON.parse(readFileSync(new URL('../../docs/'+name+'.json',import.meta.url)))
+const key = demo('answers')
+export const cases = demo('cases').map(c => ({...c, gate:key[c.id].gate,code:key[c.id].code}))
+function add(topic,file,before,after,gate,code=null,allow=file) {
+  const prefix = file.endsWith('.php') ? '<?php ' : ''
+  cases.push({id:'C'+(cases.length+1),topic,file,before:before === null ? null : prefix+before,after:after === null ? null : prefix+after,allow,gate,code})
+}
+const pass = 'PASS', review = 'REVIEW', block = 'BLOCK'
+add('Scope','src/search.js','const limit = 5','const limit = 10',block,'OUT_OF_SCOPE','src/search.css')
+add('Scope','docs/start.md','# Start','# Quick start',pass)
+add('Scope','src-old/item.js','const id = 3','const id = 4',block,'OUT_OF_SCOPE','src/item.js')
+add('Scope','README.md','Install','Run locally',block,'OUT_OF_SCOPE','docs/README.md')
+add('Scope','src/banner.css','.ad {gap:1rem}',null,block,'DELETION')
+add('Scope','src/help.js',null,'const shortcut = "?"',pass)
+add('Scope','docs/guide.md','Manual','',pass)
+add('Scope','src/title.ts','const title = "A"','const title = "B"',block,'PROTECTED','src/title.ts')
+cases.at(-1).protect = ['src/title.ts']
+
+add('Surface','src/summary.test.ts','expect(done).toBe(true)','expect(done).toBe(false)',review,'TEST_CHANGED')
+add('Surface','spec/date.js','check(today)','check(tomorrow)',review,'TEST_CHANGED')
+add('Surface','pages/info.js','const tab = 1','const tab = 2',review,'ROUTE_SURFACE')
+add('Surface','routes/list.ts','const show = true','const show = false',review,'ROUTE_SURFACE')
+add('Surface','config/site.js','const n=1','const n=2',review,'CONFIG')
+add('Surface','package.json','{"name":"a"}','{"name":"b"}',review,'DEPENDENCY')
+add('Surface','app/Http/Controllers/Home.php','echo 1;','echo 2;',review,'FRAMEWORK_SURFACE')
+add('Surface','src/widget.js','// router.get("/a",fn)','// see docs',pass)
+
+add('PHP','src/catalog.php',"Route::get('/list','Index');","Route::get('/items','Index');",block,'ROUTE_REMOVED')
+add('PHP','src/edit.php','function edit($a){}','function edit($a,$b){}',block,'PHP_FUNCTION_REMOVED')
+add('PHP','src/cart.php','class Cart {public function add($a){}}','class Cart {}',block,'PHP_METHOD_REMOVED')
+add('PHP','src/color.php',"config('ui.color');","config('ui.tint');",review,'CONFIG_KEY_REMOVED')
+add('PHP','src/label.php','function item(){return 1;}','function item(){return 3;}',pass)
+add('PHP','src/total.php','echo 8;','echo 4+4;',pass)
+add('PHP','src/card.php',"// add_action('a','b');","// removed",pass)
+add('PHP','src/part.php','function render(){}','function render(){',review,'ANALYSIS_INCOMPLETE')
+
+add('WordPress','src/init.php',"add_action('init','setup_demo');",'',review,'WP_ACTION_REMOVED')
+add('WordPress','src/excerpt.php',"add_filter('excerpt_length','shorter');",'',review,'WP_FILTER_REMOVED')
+add('WordPress','src/books.php',"register_post_type('book',[]);",'',block,'POST_TYPE_REMOVED')
+add('WordPress','src/genres.php',"register_taxonomy('genre',[]);",'',block,'TAXONOMY_REMOVED')
+add('WordPress','src/theme.php',"add_theme_support('title-tag');",'',review,'THEME_SUPPORT_REMOVED')
+add('WordPress','src/options.php',"get_option('label');","get_option('title');",review,'WP_SETTING_REMOVED')
+add('WordPress','src/menu.php',"register_nav_menu('top','Links');",'',review,'MENU_REMOVED')
+add('WordPress','functions.php','echo 2;','echo 3;',review,'FRAMEWORK_SURFACE')
+
+add('TypeScript','src/count.ts','type Count={sum:number}','type Count={}',block,'TS_FIELD_REMOVED')
+add('TypeScript','src/user.ts','interface User {id:number}','interface User {id:string}',review,'TS_TYPE_REMOVED')
+add('TypeScript','src/name.ts','type Name={x?:string}','type Name={x:string}',block,'TS_REQUIRED_ADDED')
+add('TypeScript','src/action.ts','export function send(){}','function send(){}',block,'EXPORT_REMOVED')
+add('TypeScript','src/price.ts','export type Price={n:number}','export type Price = { n: number };',pass)
+add('TypeScript','src/value.ts','export const value=2','export const value=1+1',pass)
+add('TypeScript','src/sum.ts','const sum=(n:number)=>n','const sum=(n:number)=>n+1',pass)
+add('TypeScript','src/label.ts','const a="x"','const a="y"',pass)
+
+add('React','src/Book.tsx','function Book(){return <i/>}','','BLOCK','COMPONENT_REMOVED')
+add('React','src/Card.tsx','const Card=({text}:Props)=><p>{text}</p>','const Card=({body}:Props)=><p>{body}</p>',review,'PROP_REMOVED')
+add('React','src/Link.jsx','const a=<Link to="/docs"/>','const a=null',review,'LINK_REMOVED')
+add('React','src/View.jsx','const el=<Route path="/home"/>','const el=null',block,'ROUTE_REMOVED')
+add('React','src/List.tsx','function List(){return <ul/>}','function List(){return <ol/>}',pass)
+add('React','src/Tabs.jsx','const k=<b>A</b>','const k=<b>B</b>',pass)
+add('React','src/Modal.tsx','const m=<b/>','const m=<b>',review,'ANALYSIS_INCOMPLETE')
+add('React','src/Icon.tsx','const el=<svg/>','const el=<svg role="img"/>',pass)

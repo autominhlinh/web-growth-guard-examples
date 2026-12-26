@@ -1,5 +1,7 @@
 # Web Growth Guard examples
 
+**[Recover a coding agent’s edits](change-guard/recovery/README.md)** · Run `node change-guard/recovery/start.mjs` from this checkout with Node.js 22+. Preview selective recovery, [compare two agents on 60 edits](change-guard/recovery/README.md#evaluate-an-agent) or [read the two-page pilot](change-guard/recovery/pilot.md).
+
 [Would you ship this change?](https://autominhlinh.github.io/web-growth-guard-examples/) · Play 12 code reviews, [score an agent locally](challenges/) or [use the review skill](skills/ai-change-guard/).
 
 [AI Change Guard 0.3.0](change-guard/README.md) · Review your Git changes, Laravel routes, WordPress hooks and React contracts. [Try the VSIX, standalone Agent Skill or portable CLI](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.3.0).
