@@ -1,5 +1,7 @@
 # Web Growth Guard examples
 
+[Set up Codex, Claude Code or Cursor](integrations/README.md) · [Explore the 84-case benchmark](benchmark/README.md)
+
 [![Exported HTML checks](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/check.yml)
 [![Regression drills](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/drills.yml/badge.svg?branch=main)](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/drills.yml)
 

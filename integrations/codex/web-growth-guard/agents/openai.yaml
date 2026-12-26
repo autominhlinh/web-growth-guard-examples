@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web Growth Guard"
+  short_description: "Review HTML exports and verify SEO repairs"
+  default_prompt: "Use $web-growth-guard to review the exported HTML and verify the fix against the approved policy."
