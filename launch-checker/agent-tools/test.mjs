@@ -7,7 +7,7 @@ import {fileURLToPath} from "node:url";
 import {spawnSync} from "node:child_process";
 import {Client} from "@modelcontextprotocol/sdk/client/index.js";
 import {StdioClientTransport} from "@modelcontextprotocol/sdk/client/stdio.js";
-import {workspace,plain} from "./storage.mjs";
+import {workspace,plain,save} from "./storage.mjs";
 import {run,persist,actions} from "./service.mjs";
 import {create} from "./fixtures.mjs";
 const here=dirname(fileURLToPath(import.meta.url));
@@ -259,4 +259,14 @@ test("configured approval changes mark the handoff stale, never executable",asyn
   assert.deepEqual(result.drift,["context"]);
   assert.equal(result.gate,"BLOCK");
   assert.match(result.fresh.authority,/Historical/);
+});
+
+test("exclusive checkpoint creation never replaces a prior file",async t=>{
+  const {island}=await setup(t);
+  const record=await run(island,"handoff");
+  const path=await save(island,record);
+  const before=await readFile(path);
+  assert.equal((await plain(path)).nlink,1);
+  await assert.rejects(save(island,record),{code:"EEXIST"});
+  assert.deepEqual(await readFile(path),before);
 });

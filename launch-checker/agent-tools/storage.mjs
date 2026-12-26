@@ -1,6 +1,6 @@
-import {lstat,readFile,readdir,realpath,open,mkdir,link,unlink} from "node:fs/promises";
+import {lstat,readFile,readdir,realpath,open,mkdir,unlink} from "node:fs/promises";
 import {resolve,relative,dirname,isAbsolute,join,sep} from "node:path";
-import {createHash,randomUUID} from "node:crypto";
+import {createHash} from "node:crypto";
 import {collect,ensure,skip,LIMIT,MAX,zip,safe} from "../input.mjs";
 
 export const id=value=>createHash("sha256").update(value).digest("hex");
@@ -137,12 +137,15 @@ export async function save(p,record){
   if(!await optional(state))await mkdir(state,{mode:0o700});
   await plain(state,true);
   const final=join(state,p.alias+"-"+id(JSON.stringify(record)).slice(0,24)+".json");
-  const tmp=join(state,randomUUID()+".tmp");
-  const handle=await open(tmp,"wx",0o600);
+  // A new name is opened exclusively even on filesystems without hard links.
+  // Readers validate the complete JSON and token before trusting a checkpoint.
+  const handle=await open(final,"wx",0o600);
   try{
     try{await handle.writeFile(JSON.stringify(record,null,2)+"\n");await handle.sync();}
     finally{await handle.close();}
-    await link(tmp,final);
-  }finally{await unlink(tmp);}
+  }catch(error){
+    await unlink(final).catch(()=>{});
+    throw error;
+  }
   return final;
 }
