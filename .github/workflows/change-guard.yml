@@ -15,6 +15,7 @@ jobs:
         shell: bash
     timeout-minutes: 5
     strategy:
+      fail-fast: false
       matrix:
         node: [22, 24]
         os: [ubuntu-24.04, windows-latest, macos-latest]
@@ -43,8 +44,8 @@ jobs:
       - name: Create a synthetic pair
         run: |
           mkdir -p before/src after/src
-          echo old > before/src/card.js
-          echo new > after/src/card.js
+          echo 'const columns = 1;' > before/src/card.js
+          echo 'const columns = 2;' > after/src/card.js
       - uses: ./change-guard
         with:
           before: before
