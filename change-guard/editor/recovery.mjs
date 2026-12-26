@@ -46,7 +46,15 @@ export function recoveryCommands(ctx,target) {
     })
     if(!selection?.length)return
     if(selection.some(u=>u.scheme!=='file'))throw Error('WORKSPACE')
-    const names=selection.map(u=>path.relative(root,u.fsPath).split(path.sep).join('/'))
+    clean(root)
+    // macOS can give the picker /var/... and the workspace /private/var/...
+    // Normalize only the workspace boundary, never resolve selected links.
+    const opened=vscode.workspace.workspaceFolders[0].uri.fsPath
+    const names=selection.map(u=>{
+      const relative=path.relative(opened,u.fsPath)
+      const inside=!path.isAbsolute(relative) && relative!=='..' && !relative.startsWith('..'+path.sep)
+      return (inside ? relative : path.relative(root,u.fsPath)).split(path.sep).join('/')
+    })
     const confirm=await vscode.window.showWarningMessage(
       'Save '+names.length+' files as plaintext in local extension storage? Exclude secrets and keep a separate backup.',
       {modal:true},'Capture files')

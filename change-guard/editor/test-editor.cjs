@@ -60,9 +60,14 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
     return confirm;
   };
   vscode.window.showTextDocument=async u=>manifest=u.fsPath;
+  const alias=path.join(folder,'alias');
+  fs.symlinkSync(root,alias,'junction');
+  vscode.workspace.workspaceFolders=[{uri:uri(alias)}];
+  vscode.window.showOpenDialog=async()=>[uri(path.join(alias,'Card.tsx')),uri(path.join(alias,'Other.tsx'))];
   await commands.checkpoint();
+  assert.ok(state.get('recoverySession04')?.before);
   fs.writeFileSync(file,'agent');fs.writeFileSync(other,'changed');
-  await commands.seal();
+  await commands.seal();assert.ok(state.get('recoverySession04')?.sealed);
   vscode.workspace.textDocuments=[{isDirty:true}];
   await commands.preview();assert.match(warnings.pop(),/Save/);
   vscode.workspace.textDocuments=[];
