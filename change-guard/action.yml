@@ -1,0 +1,25 @@
+name: AI Change Guard
+description: Compare two local folders against a trusted file policy with aggregate output.
+inputs:
+  before:
+    description: Reference directory
+    required: true
+  after:
+    description: Candidate directory
+    required: true
+  policy:
+    description: Trusted JSON policy outside the candidate
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GUARD_HOME: ${{ github.action_path }}
+        BASE_DIR: ${{ inputs.before }}
+        NEW_DIR: ${{ inputs.after }}
+        RULES_FILE: ${{ inputs.policy }}
+      run: |
+        set -euo pipefail
+        node -e 'if (+process.versions.node.split(".")[0] < 22) process.exit(2)'
+        node "$GUARD_HOME/ai-change-guard/scripts/guard.mjs" ci "$BASE_DIR" "$NEW_DIR" "$RULES_FILE"

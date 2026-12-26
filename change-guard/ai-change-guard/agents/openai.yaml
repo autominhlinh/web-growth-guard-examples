@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Change Guard"
+  short_description: "Verify edit scope and check evidence before handoff"
+  default_prompt: "Use $ai-change-guard to protect my unfinished work and verify the change against the agreed scope."

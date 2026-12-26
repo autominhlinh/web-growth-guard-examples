@@ -1,0 +1,29 @@
+name: Review PR file scope
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # Replace this version with its reviewed commit SHA before enforcing.
+      - uses: autominhlinh/web-growth-guard-examples/change-guard@change-guard-v0.1.0
+        with:
+          before: baseline
+          after: candidate
+          policy: baseline/guard-policy.json
