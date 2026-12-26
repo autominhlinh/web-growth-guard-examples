@@ -1,0 +1,25 @@
+name: Agent CLI tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - route-policy/**
+      - html/snapshot/**
+      - .github/workflows/agent*.yml
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run offline interface tests
+        run: |
+          curl --proto '=https' --fail --silent --show-error --max-time 30 \
+            --output "$RUNNER_TEMP/engine.whl" \
+            https://files.pythonhosted.org/packages/de/79/f5edfb3f7bd521d51aab09eac58b4f32eb5aefec5676cacc3dc62c3fd171/web_growth_guard-0.7.1-py3-none-any.whl
+          python3 -B route-policy/test_agent.py "$RUNNER_TEMP/engine.whl"
