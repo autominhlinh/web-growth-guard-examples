@@ -33,3 +33,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: python3 package.py
+      - name: Install the isolated agent tools
+        run: npm --prefix agent-tools ci --ignore-scripts --no-audit --no-fund
+      - name: Exercise the CLI and MCP client over stdio
+        run: npm --prefix agent-tools test
