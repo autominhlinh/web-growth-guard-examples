@@ -66,6 +66,20 @@ jobs:
         with:
           name: astro-candidate
           path: ${{ runner.temp }}/astro-candidate
+      - name: Check out candidate for policy review
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          path: proposal-source
+          persist-credentials: false
+      - name: Read proposed policy from the candidate revision
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          if ! git -C "$GITHUB_WORKSPACE/proposal-source" show             HEAD:astro-release-gate/reviewed-policy.json > "$RUNNER_TEMP/proposed-policy.json"; then
+            echo "Candidate policy is unavailable."
+            : > "$RUNNER_TEMP/proposed-policy.json"
+          fi
       - name: Evaluate approved policy
         id: gate
         working-directory: astro-release-gate
@@ -73,12 +87,16 @@ jobs:
           curl --proto '=https' --fail --silent --show-error --max-time 30 \
             --output "$RUNNER_TEMP/wgg.whl" \
             https://files.pythonhosted.org/packages/de/79/f5edfb3f7bd521d51aab09eac58b4f32eb5aefec5676cacc3dc62c3fd171/web_growth_guard-0.7.1-py3-none-any.whl
+          proposal=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            proposal=(--proposed "$RUNNER_TEMP/proposed-policy.json")
+          fi
           python3 -B gate.py \
             --wheel "$RUNNER_TEMP/wgg.whl" \
             --policy reviewed-policy.json \
             --base site/dist \
             --candidate "$RUNNER_TEMP/astro-candidate" \
-            --json "$RUNNER_TEMP/route-gate.json"
+            --json "$RUNNER_TEMP/route-gate.json" "${proposal[@]}"
       - name: Save diagnostics
         if: ${{ always() && steps.gate.outcome != 'skipped' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
