@@ -13,7 +13,7 @@ export function history(parent,days=30,now=Date.now()) {
     const folder=path.join(dir,name)
     if(!fs.lstatSync(folder).isDirectory())continue
     const stats=[]
-    for(const key of ['before.json','sealed.json','receipt.json']) {
+    for(const key of ['before.json','sealed.json','receipt.json','reservation.json']) {
       const info=fs.lstatSync(path.join(folder,key),{throwIfNoEntry:false})
       if(info && (!info.isFile()||info.nlink!==1))throw Error()
       stats.push(info)

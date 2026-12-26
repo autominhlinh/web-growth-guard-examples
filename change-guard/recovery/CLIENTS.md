@@ -2,7 +2,13 @@
 
 Use an isolated project copy first. Only saved text is covered. Keep an independent backup. Checkpoints store full plaintext. Exclude personal records, credentials, private keys and shared or synchronized directories.
 
-Download the 0.5.0 portable ZIP or the Recovery MCPB from [GitHub](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.5.0). Verify SHA256SUMS, then unpack to a trusted directory outside the project. For a desktop client that imports MCPB, select the bundle and supply the private configuration file when prompted. For manual stdio setup, use Node.js 22+ and the unpacked server.cjs.
+Download the 0.6.0 portable ZIP or the Recovery MCPB from [GitHub](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.6.0). Verify SHA256SUMS, then unpack to a trusted directory outside the project. For a desktop client that imports MCPB, select the bundle and supply the private configuration file when prompted. For manual stdio setup, use Node.js 22+ and the unpacked server.cjs.
+
+## Coordinate two clients
+
+Give each client a different private config and fresh vault. Put both vaults under the same trusted local parent, for example /private/sessions/a and /private/sessions/b. Both clients must use the same project root. Before editing, require STARTED. On BUSY, wait without writing. After the first writer seals, reread the current files before retrying the second capture. Keep writers paused if a tool call fails.
+
+The server never captures on discovery. For automatic protection around a trusted foreground program, use the [private profile and benchmark](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.6.0/change-guard/recovery/QUICKSTART.md). Choose one capture method per edit. Running the same checkpoint twice will cause contention. An interrupted client may leave reservations. Never force a release.
 
 ## Private configuration
 
@@ -39,6 +45,10 @@ For a client that accepts the [mcpServers format](https://cursor.com/docs/contex
 ```json
 {"mcpServers":{"guard-recovery":{"command":"node","args":["/tools/server.cjs","--checkpoint-config","/private/task.json"]}}}
 ```
+
+## Verify discovery
+
+In Claude Code, run `claude mcp get guard-recovery` from the configured folder and check the connection status. In Codex, inspect the MCP tool list. A connected client alone does not confirm that an edit was captured. In a disposable folder, expect STARTED, SEALED and READY in sequence. Edit the same line again and confirm CONFLICT.
 
 ## Other clients and first verification
 

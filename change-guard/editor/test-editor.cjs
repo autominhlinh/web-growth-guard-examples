@@ -80,4 +80,10 @@ test('editor session, trust, dirty files, diagnostics, stale state and detachmen
   assert(!fs.existsSync(path.join(path.dirname(manifest),'selected/Other.tsx')));
   assert.equal(fs.readFileSync(file,'utf8'),'agent\nseparator\nnew footer');
   await commands.detach();await commands.preview();assert.match(warnings.pop(),/Capture/);
+  vscode.window.showQuickPick=async (rows,opts)=>opts.canPickMany?[rows[0]]:rows.find(r=>r.id);
+  assert.equal(await commands.browse(),'EXPORTED');
+  assert.equal(fs.readFileSync(file,'utf8'),'agent\nseparator\nnew footer');
+  await commands.checkpoint();
+  await commands.detach();assert.match(warnings.pop(),/Seal/);
+  await commands.seal();await commands.detach();
 });

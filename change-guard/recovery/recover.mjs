@@ -13,7 +13,7 @@ const nested = (a,b) => {
   const rel = path.relative(a,b)
   return rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel)
 }
-function directory(input) {
+export function directory(input) {
   const absolute = path.resolve(input)
   const actual = fs.realpathSync(absolute)
   check(fs.lstatSync(absolute).isDirectory() && path.relative(absolute,actual) === '', 'UNSAFE_FOLDER')
@@ -26,7 +26,7 @@ function fresh(input) {
   check(!/^(?:con|prn|aux|nul|com\d|lpt\d)$/i.test(leaf) && /^[a-zA-Z0-9_-]{1,80}$/.test(leaf) && !stat(abs), 'NEW_DIRECTORY_REQUIRED')
   return path.join(parent,leaf)
 }
-function disjoint(...paths) {
+export function disjoint(...paths) {
   for (const a of paths) for (const b of paths) {
     if (a !== b) check(!nested(a,b), 'OVERLAP')
   }
@@ -34,7 +34,7 @@ function disjoint(...paths) {
 }
 
 const limit = 512 * 1024
-function safeList(files) {
+export function safeList(files) {
   check(Array.isArray(files) && files.length > 0 && files.length <= 64, 'SELECTION')
   const spelling = new Map()
   const names = new Set()
@@ -116,6 +116,9 @@ export function exportParts(folder,vault,token,proof,destination,selection) {
   check(new Set(numbers).size===numbers.length,'SELECTION')
   return operate({numbers,selection},'export',folder,vault,token,proof,destination)
 }
+export function sealSelection(root,vault,before,selection) {
+  return operate({expected:selection},'seal',root,vault,before)
+}
 function operate(local, mode, folder, vault, token, ...args) {
   check(['begin','seal','plan','export'].includes(mode) && folder && vault && token, 'USAGE')
   const root = directory(folder)
@@ -138,6 +141,7 @@ function operate(local, mode, folder, vault, token, ...args) {
   check(before.version === 1 && before.origin === origin, 'WRONG_ROOT')
   const { files, values } = before
   safeList(files)
+  if(local?.expected)check(digest(files)===digest(local.expected),'WRONG_SELECTION')
   const current = capture(root,files)
   if (!seal) {
     const data = {before:token, values:current}

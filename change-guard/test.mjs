@@ -313,7 +313,7 @@ test('opt-in MCP checkpoints are scoped, ordered, redacted and preview-only',asy
     assert.equal((await call('recovery_plan')).status,'CONFLICT');
     assert.equal(fs.readFileSync(path.join(b.work,'card.js'),'utf8'),'owner');
     assert.equal((await call('review_change')).gate,'PASS');
-    assert.deepEqual(fs.readdirSync(vault).sort(),['before.json','receipt.json','sealed.json']);
+    assert.deepEqual(fs.readdirSync(vault).sort(),['before.json','receipt.json','reservation.json','sealed.json']);
   } finally {await client.close();}
 });
 

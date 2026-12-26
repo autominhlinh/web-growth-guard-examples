@@ -2,20 +2,20 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { recover } from './recover.mjs'
+import { reserve, finish } from './coordinate.mjs'
 
 // The operator supplies the executable and arguments directly, never via MCP.
 export function automatic(root, vault, files, command) {
   if (!Array.isArray(files) || !files.length || !command.length ||
       !path.isAbsolute(command[0]) || !fs.statSync(command[0]).isFile()) throw Error()
-  const {before} = recover('begin',root,vault,...files)
+  const {before} = reserve(root,vault,files)
   const child = spawnSync(command[0],command.slice(1),{
     cwd:root, shell:false, stdio:'inherit', timeout:30*60*1000, windowsHide:true
   })
   if (child.error || child.signal || child.status === null) {
     return {status:'INCOMPLETE',before}
   }
-  const {sealed} = recover('seal',root,vault,before)
+  const {sealed} = finish(root,vault,files,before)
   return {status:'SEALED',exit:child.status,sealed}
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
