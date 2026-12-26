@@ -1,9 +1,9 @@
 {
   "name": "ai-change-guard",
   "displayName": "AI Change Guard",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "autominhlinh",
-  "description": "Review AI edits, compare read-only recovery diffs and export selected proposals without overwriting your source.",
+  "description": "Preview selected parts of an AI edit, keep later work and review local checkpoint history without overwriting source files.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -69,6 +69,11 @@
       {
         "command": "aiChangeGuard.detach",
         "title": "Detach Recovery Checkpoint",
+        "category": "AI Change Guard"
+      },
+      {
+        "command": "aiChangeGuard.checkpoints",
+        "title": "Show Checkpoint History",
         "category": "AI Change Guard"
       }
     ]

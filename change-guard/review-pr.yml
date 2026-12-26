@@ -22,7 +22,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       # Replace this version with its reviewed commit SHA before enforcing.
-      - uses: autominhlinh/web-growth-guard-examples/change-guard@change-guard-v0.4.0
+      - uses: autominhlinh/web-growth-guard-examples/change-guard@change-guard-v0.5.0
         with:
           before: baseline
           after: candidate

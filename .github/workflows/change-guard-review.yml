@@ -27,7 +27,7 @@ jobs:
         run: |
           npm --prefix baseline/change-guard ci --ignore-scripts --no-fund --no-audit
           cat > policy.json <<'JSON'
-          {"allow":["change-guard/","README.md",".github/workflows/change-guard.yml",".github/workflows/change-guard-review.yml"],"protect":["change-guard/.env"],"checks":[],"maxChanges":36}
+          {"allow":["change-guard/","README.md","docs/index.html","docs/recovery.html","docs/recovery.css","docs/recovery.js",".github/workflows/change-guard.yml",".github/workflows/change-guard-review.yml"],"protect":["change-guard/.env"],"checks":[],"maxChanges":36}
           JSON
           status=0
           node baseline/change-guard/ai-change-guard/scripts/guard.mjs ci baseline candidate policy.json > verdict.json || status=$?

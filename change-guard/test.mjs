@@ -316,3 +316,29 @@ test('opt-in MCP checkpoints are scoped, ordered, redacted and preview-only',asy
     assert.deepEqual(fs.readdirSync(vault).sort(),['before.json','receipt.json','sealed.json']);
   } finally {await client.close();}
 });
+
+test('standalone recovery MCPB exposes only scoped checkpoint tools',async t=>{
+  const b=box(t)
+  const config=path.join(b.dir,'config.json')
+  const vault=path.join(b.dir,'vault')
+  fs.writeFileSync(config,JSON.stringify({root:b.work,vault,files:['card.js']}))
+  const client=new Client({name:'recovery-test',version:'1.0.0'})
+  const binary=process.env.GUARD_PACKAGE?path.join(here,'dist/recovery-mcp/server.cjs'):server
+  await client.connect(new StdioClientTransport({command:process.execPath,args:[binary,'--checkpoint-config',config]}))
+  try {
+    assert.deepEqual((await client.listTools()).tools.map(x=>x.name),['checkpoint_begin','checkpoint_seal','recovery_plan'])
+    async function invoke(name,args={}) {
+      const r=await client.callTool({name,arguments:args})
+      assert.doesNotMatch(JSON.stringify(r),/card\.js|sample-value|original|[a-f0-9]{64}/)
+      return r.structuredContent
+    }
+    assert.equal((await invoke('review_change')).reason,'SCOPE')
+    assert.equal((await invoke('checkpoint_begin',{root:b.dir})).reason,'SCOPE')
+    assert.equal((await invoke('checkpoint_begin')).status,'STARTED')
+    b.write('card.js','sample-value')
+    assert.equal((await invoke('checkpoint_seal')).status,'SEALED')
+    assert.deepEqual((await invoke('recovery_plan')).counts,{restore:1})
+    assert.equal((await invoke('export')).reason,'SCOPE')
+    assert.equal(fs.readFileSync(path.join(b.work,'card.js'),'utf8'),'sample-value')
+  } finally { await client.close() }
+})

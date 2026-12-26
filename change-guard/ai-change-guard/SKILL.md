@@ -46,4 +46,8 @@ With the standalone skill, use `node scripts/recover.mjs begin ROOT VAULT FILE..
 - For a Laravel route change, check the previous method, URL, controller and redirect behavior. Use an approved local test suite. Reading route declarations cannot prove runtime routing.
 - For WordPress, trace the hook or shortcode registration to its callback. Test permissions for REST operations separately. Treat schema and option deletion as potential data loss.
 - For TS or React, check callers of a removed export, required prop or changed route. Run type checks and render the affected screen if authorized.
-- Treat dynamic declarations and parse failures as gaps. Never execute project code just to clear a finding. Do not use session files from earlier versions with the 0.4 CLI.
+- Treat dynamic declarations and parse failures as gaps. Never execute project code just to clear a finding. Do not use session files from earlier versions with the 0.5 CLI.
+
+## Selective recovery
+
+If the operator has configured the separate Recovery server, confirm the saved selection and obtain consent for plaintext storage. Call checkpoint_begin before editing, then checkpoint_seal after saving while other writers are paused. Use recovery_plan to check for conflicts. Stop on overlap or unexpected status. Ask the operator to preview individual changes locally and export only approved parts to a new folder. Never overwrite the project or send vault contents to the model.

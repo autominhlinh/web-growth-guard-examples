@@ -2,13 +2,17 @@
 
 ## Preview a recovery
 
+Use **AI Change Guard: Show Checkpoint History** to check storage use and review older checkpoints. The age threshold is a reminder only. Nothing is automatically deleted.
+
+[Try the interactive sample](https://autominhlinh.github.io/web-growth-guard-examples/recovery.html) before working on a project.
+
 1. Save your work in one trusted local folder. Run **AI Change Guard: Capture Recovery Checkpoint** and choose saved text files before the agent edits. Keep a separate backup. This command saves full plaintext in local extension storage. Exclude credentials and sensitive files.
 2. Pause other writers. When the agent finishes, save files and run **AI Change Guard: Seal Agent Edit**. Every selected change during this interval is treated as the agent’s work.
-3. After later edits, save again. Run **AI Change Guard: Preview Recovery**. Select one or more proposals with Space and press Enter. Each read-only diff compares the current file on the left with the proposed text on the right. An empty side may represent a missing file. Check the action label.
+3. After later edits, save again. Run **AI Change Guard: Preview Recovery**. Select one or more changes within each file with Space and press Enter. Each read-only diff compares the current file on the left with the proposed text on the right. An empty side may represent a missing file. Check the action label.
 4. Review the tabs. Choose **Export selected** to write a new, partial copy outside the project. Its manifest opens in the editor. Conflicts stop the export and stale plans require another preview. No edits are applied to the source.
 5. **AI Change Guard: Detach Recovery Checkpoint** expires previews and disconnects the session. Private files remain in extension storage. Do not share the vault or sync the preview over your project.
 
-This file-level workflow supports up to 64 UTF-8 source and document files. Use the [command wrapper](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.4.0/change-guard/recovery/QUICKSTART.md) for automatic capture around a foreground command. No global hook is installed.
+This file-level workflow supports up to 64 UTF-8 source and document files. Use the [command wrapper](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.5.0/change-guard/recovery/QUICKSTART.md) for automatic capture around a foreground command. No global hook is installed.
 
 ## Check file scope
 
@@ -26,4 +30,4 @@ Start a review before an agent edits your files. Use one trusted local folder, a
 
 Only saved files count. External edits may leave the status bar stale. Recheck manually before handoff. No telemetry or cloud account. The extension hashes files locally and Git mode can invoke trusted Git filters. No writes to project code. No automatic undo or deployment.
 
-[Project documentation](https://github.com/autominhlinh/web-growth-guard-examples/tree/change-guard-v0.4.0/change-guard)
+[Project documentation](https://github.com/autominhlinh/web-growth-guard-examples/tree/change-guard-v0.5.0/change-guard)
