@@ -133,19 +133,29 @@ for(const id of ["dirInput","zipInput"]) el(id).onchange=()=>run(async()=>{
   await accept(await collect(list.map(f=>entry(f,f.webkitRelativePath.split("/").slice(1).join("/")))));
 });
 async function dropped(root){
-  const entries=[];
-  let count=0;
-  async function walk(dir,prefix){
+  async function* children(dir){
+    if(dir.kind==="directory"){
+      yield* dir.values();
+      return;
+    }
     const reader=dir.createReader();
     for(;;){
       const batch=await new Promise((res,rej)=>reader.readEntries(res,rej));
-      if(!batch.length)break;
-      for(const f of batch){
-        const name=prefix+f.name;
-        ensure(++count<=LIMIT && name.length<=480,"TOO_MANY_FILES");
-        if(skip(name))continue;
-        if(f.isDirectory)await walk(f,name+"/");
-        else entries.push(entry(await new Promise((res,rej)=>f.file(res,rej)),name));
+      if(!batch.length) return;
+      yield* batch;
+    }
+  }
+  const entries=[];
+  let count=0;
+  async function walk(dir,prefix){
+    for await(const f of children(dir)){
+      const name=prefix+f.name;
+      ensure(++count<=LIMIT && name.length<=480,"TOO_MANY_FILES");
+      if(skip(name))continue;
+      if(f.kind==="directory" || f.isDirectory) await walk(f,name+"/");
+      else {
+        const file=f.kind==="file" ? await f.getFile() : await new Promise((res,rej)=>f.file(res,rej));
+        entries.push(entry(file,name));
       }
     }
   }
@@ -161,7 +171,9 @@ drop.ondrop=e=>{
   const items=e.dataTransfer.items, dir=items[0]?.webkitGetAsEntry?.(), file=e.dataTransfer.files[0];
   run(async()=>{
     ensure(items.length===1,"WRONG_DROP");
-    await accept(dir?.isDirectory?await dropped(dir):await readZip(file));
+    // Request the dropped handle during the event. Legacy readers can fail on file URLs.
+    const handle=dir?.isDirectory ? await items[0].getAsFileSystemHandle?.().catch(()=>null) : null;
+    await accept(dir?.isDirectory?await dropped(handle || dir):await readZip(file));
   });
 };
 el("challenge").onclick=()=>run(async()=>{practice=demo(); baseline=current=await scan(practice);draw();});
