@@ -1,5 +1,7 @@
 # Review an HTML export in your editor
 
+[Project agent tools](../launch-checker/agent-tools/README.md) · Use the local MCP server or CLI to inspect builds, check proposed shares and resume a review across sessions.
+
 Install the project instructions for one client. Each adapter uses the same offline Python checker. The installer copies two Python files and the selected client instructions into your project. It never downloads packages, changes global settings or writes over a different file.
 
 From a trusted checkout of this examples repository on Linux with Python 3.11+, inspect the files and preview installation. Set PROJECT to an existing project directory.

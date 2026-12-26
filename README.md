@@ -1,5 +1,7 @@
 # Web Growth Guard examples
 
+[Project agent tools](launch-checker/agent-tools/README.md) · Use the local MCP server or CLI to inspect builds, check proposed shares and resume a review across sessions.
+
 [AI Website Launch Checker](launch-checker/README.md) — Inspect a folder or ZIP offline, prepare an AI fix list and verify a rebuilt site.
 
 [Set up Codex, Claude Code or Cursor](integrations/README.md) · [Explore the 84-case benchmark](benchmark/README.md)
