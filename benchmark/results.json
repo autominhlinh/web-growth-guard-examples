@@ -1,0 +1,956 @@
+{
+  "cases": [
+    {
+      "case": "unchanged",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "copy-edit",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "comment",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "explicit-index",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "staging-robots",
+      "decision": "BLOCK",
+      "expected": "NOINDEX",
+      "group": "defect",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "NOINDEX"
+      ],
+      "verification": null
+    },
+    {
+      "case": "staging-robots",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "crawler-override",
+      "decision": "BLOCK",
+      "expected": "GOOGLEBOT_NOINDEX",
+      "group": "defect",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "GOOGLEBOT_NOINDEX"
+      ],
+      "verification": null
+    },
+    {
+      "case": "crawler-override",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "canonical-drift",
+      "decision": "BLOCK",
+      "expected": "CANONICAL_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "CANONICAL_MISMATCH"
+      ],
+      "verification": null
+    },
+    {
+      "case": "canonical-drift",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "locale-fallback",
+      "decision": "REVIEW",
+      "expected": "HTML_LANGUAGE_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "HTML_LANGUAGE_MISMATCH"
+      ],
+      "verification": null
+    },
+    {
+      "case": "locale-fallback",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "missing-title",
+      "decision": "BLOCK",
+      "expected": "TITLE_MISSING_OR_AMBIGUOUS",
+      "group": "defect",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "TITLE_MISSING_OR_AMBIGUOUS"
+      ],
+      "verification": null
+    },
+    {
+      "case": "missing-title",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "missing-description",
+      "decision": "REVIEW",
+      "expected": "DESCRIPTION_MISSING_OR_AMBIGUOUS",
+      "group": "defect",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "DESCRIPTION_MISSING_OR_AMBIGUOUS"
+      ],
+      "verification": null
+    },
+    {
+      "case": "missing-description",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "lost-alternate",
+      "decision": "BLOCK",
+      "expected": "HREFLANG_EXPECTED_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "HREFLANG_EXPECTED_MISMATCH",
+        "HREFLANG_RECIPROCITY"
+      ],
+      "verification": null
+    },
+    {
+      "case": "lost-alternate",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "same-error",
+      "decision": "BLOCK",
+      "expected": "UNRESOLVED",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "NOINDEX"
+      ],
+      "verification": "UNRESOLVED"
+    },
+    {
+      "case": "new-error",
+      "decision": "BLOCK",
+      "expected": "REGRESSION",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "CANONICAL_MISMATCH"
+      ],
+      "verification": "REGRESSION"
+    },
+    {
+      "case": "missing-page",
+      "decision": "BLOCK",
+      "expected": "REGRESSION",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "nextjs",
+      "rules": [
+        "HREFLANG_TARGET_UNVERIFIED",
+        "HTML_UNVERIFIABLE",
+        "INCOMPLETE_COVERAGE"
+      ],
+      "verification": "REGRESSION"
+    },
+    {
+      "case": "unchanged",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "copy-edit",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "comment",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "explicit-index",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "staging-robots",
+      "decision": "BLOCK",
+      "expected": "NOINDEX",
+      "group": "defect",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "NOINDEX"
+      ],
+      "verification": null
+    },
+    {
+      "case": "staging-robots",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "crawler-override",
+      "decision": "BLOCK",
+      "expected": "GOOGLEBOT_NOINDEX",
+      "group": "defect",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "GOOGLEBOT_NOINDEX"
+      ],
+      "verification": null
+    },
+    {
+      "case": "crawler-override",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "canonical-drift",
+      "decision": "BLOCK",
+      "expected": "CANONICAL_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "CANONICAL_MISMATCH"
+      ],
+      "verification": null
+    },
+    {
+      "case": "canonical-drift",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "locale-fallback",
+      "decision": "REVIEW",
+      "expected": "HTML_LANGUAGE_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "HTML_LANGUAGE_MISMATCH"
+      ],
+      "verification": null
+    },
+    {
+      "case": "locale-fallback",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "missing-title",
+      "decision": "BLOCK",
+      "expected": "TITLE_MISSING_OR_AMBIGUOUS",
+      "group": "defect",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "TITLE_MISSING_OR_AMBIGUOUS"
+      ],
+      "verification": null
+    },
+    {
+      "case": "missing-title",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "missing-description",
+      "decision": "REVIEW",
+      "expected": "DESCRIPTION_MISSING_OR_AMBIGUOUS",
+      "group": "defect",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "DESCRIPTION_MISSING_OR_AMBIGUOUS"
+      ],
+      "verification": null
+    },
+    {
+      "case": "missing-description",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "lost-alternate",
+      "decision": "BLOCK",
+      "expected": "HREFLANG_EXPECTED_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "HREFLANG_EXPECTED_MISMATCH",
+        "HREFLANG_RECIPROCITY"
+      ],
+      "verification": null
+    },
+    {
+      "case": "lost-alternate",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "same-error",
+      "decision": "BLOCK",
+      "expected": "UNRESOLVED",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "NOINDEX"
+      ],
+      "verification": "UNRESOLVED"
+    },
+    {
+      "case": "new-error",
+      "decision": "BLOCK",
+      "expected": "REGRESSION",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "CANONICAL_MISMATCH"
+      ],
+      "verification": "REGRESSION"
+    },
+    {
+      "case": "missing-page",
+      "decision": "BLOCK",
+      "expected": "REGRESSION",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "astro",
+      "rules": [
+        "HREFLANG_TARGET_UNVERIFIED",
+        "HTML_UNVERIFIABLE",
+        "INCOMPLETE_COVERAGE"
+      ],
+      "verification": "REGRESSION"
+    },
+    {
+      "case": "unchanged",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "copy-edit",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "comment",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "explicit-index",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "staging-robots",
+      "decision": "BLOCK",
+      "expected": "NOINDEX",
+      "group": "defect",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "NOINDEX"
+      ],
+      "verification": null
+    },
+    {
+      "case": "staging-robots",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "crawler-override",
+      "decision": "BLOCK",
+      "expected": "GOOGLEBOT_NOINDEX",
+      "group": "defect",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "GOOGLEBOT_NOINDEX"
+      ],
+      "verification": null
+    },
+    {
+      "case": "crawler-override",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "canonical-drift",
+      "decision": "BLOCK",
+      "expected": "CANONICAL_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "CANONICAL_MISMATCH"
+      ],
+      "verification": null
+    },
+    {
+      "case": "canonical-drift",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "locale-fallback",
+      "decision": "REVIEW",
+      "expected": "HTML_LANGUAGE_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "HTML_LANGUAGE_MISMATCH"
+      ],
+      "verification": null
+    },
+    {
+      "case": "locale-fallback",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "missing-title",
+      "decision": "BLOCK",
+      "expected": "TITLE_MISSING_OR_AMBIGUOUS",
+      "group": "defect",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "TITLE_MISSING_OR_AMBIGUOUS"
+      ],
+      "verification": null
+    },
+    {
+      "case": "missing-title",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "missing-description",
+      "decision": "REVIEW",
+      "expected": "DESCRIPTION_MISSING_OR_AMBIGUOUS",
+      "group": "defect",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "DESCRIPTION_MISSING_OR_AMBIGUOUS"
+      ],
+      "verification": null
+    },
+    {
+      "case": "missing-description",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "lost-alternate",
+      "decision": "BLOCK",
+      "expected": "HREFLANG_EXPECTED_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "HREFLANG_EXPECTED_MISMATCH",
+        "HREFLANG_RECIPROCITY"
+      ],
+      "verification": null
+    },
+    {
+      "case": "lost-alternate",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "same-error",
+      "decision": "BLOCK",
+      "expected": "UNRESOLVED",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "NOINDEX"
+      ],
+      "verification": "UNRESOLVED"
+    },
+    {
+      "case": "new-error",
+      "decision": "BLOCK",
+      "expected": "REGRESSION",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "CANONICAL_MISMATCH"
+      ],
+      "verification": "REGRESSION"
+    },
+    {
+      "case": "missing-page",
+      "decision": "BLOCK",
+      "expected": "REGRESSION",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "wordpress",
+      "rules": [
+        "HREFLANG_TARGET_UNVERIFIED",
+        "HTML_UNVERIFIABLE",
+        "INCOMPLETE_COVERAGE"
+      ],
+      "verification": "REGRESSION"
+    },
+    {
+      "case": "unchanged",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "copy-edit",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "comment",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "explicit-index",
+      "decision": "CLEAR",
+      "expected": "CLEAR",
+      "group": "control",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": null
+    },
+    {
+      "case": "staging-robots",
+      "decision": "BLOCK",
+      "expected": "NOINDEX",
+      "group": "defect",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "NOINDEX"
+      ],
+      "verification": null
+    },
+    {
+      "case": "staging-robots",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "crawler-override",
+      "decision": "BLOCK",
+      "expected": "GOOGLEBOT_NOINDEX",
+      "group": "defect",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "GOOGLEBOT_NOINDEX"
+      ],
+      "verification": null
+    },
+    {
+      "case": "crawler-override",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "canonical-drift",
+      "decision": "BLOCK",
+      "expected": "CANONICAL_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "CANONICAL_MISMATCH"
+      ],
+      "verification": null
+    },
+    {
+      "case": "canonical-drift",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "locale-fallback",
+      "decision": "REVIEW",
+      "expected": "HTML_LANGUAGE_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "HTML_LANGUAGE_MISMATCH"
+      ],
+      "verification": null
+    },
+    {
+      "case": "locale-fallback",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "missing-title",
+      "decision": "BLOCK",
+      "expected": "TITLE_MISSING_OR_AMBIGUOUS",
+      "group": "defect",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "TITLE_MISSING_OR_AMBIGUOUS"
+      ],
+      "verification": null
+    },
+    {
+      "case": "missing-title",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "missing-description",
+      "decision": "REVIEW",
+      "expected": "DESCRIPTION_MISSING_OR_AMBIGUOUS",
+      "group": "defect",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "DESCRIPTION_MISSING_OR_AMBIGUOUS"
+      ],
+      "verification": null
+    },
+    {
+      "case": "missing-description",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "lost-alternate",
+      "decision": "BLOCK",
+      "expected": "HREFLANG_EXPECTED_MISMATCH",
+      "group": "defect",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "HREFLANG_EXPECTED_MISMATCH",
+        "HREFLANG_RECIPROCITY"
+      ],
+      "verification": null
+    },
+    {
+      "case": "lost-alternate",
+      "decision": "CLEAR",
+      "expected": "VERIFIED",
+      "group": "repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [],
+      "verification": "VERIFIED"
+    },
+    {
+      "case": "same-error",
+      "decision": "BLOCK",
+      "expected": "UNRESOLVED",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "NOINDEX"
+      ],
+      "verification": "UNRESOLVED"
+    },
+    {
+      "case": "new-error",
+      "decision": "BLOCK",
+      "expected": "REGRESSION",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "CANONICAL_MISMATCH"
+      ],
+      "verification": "REGRESSION"
+    },
+    {
+      "case": "missing-page",
+      "decision": "BLOCK",
+      "expected": "REGRESSION",
+      "group": "negative_repair",
+      "passed": true,
+      "profile": "laravel",
+      "rules": [
+        "HREFLANG_TARGET_UNVERIFIED",
+        "HTML_UNVERIFIABLE",
+        "INCOMPLETE_COVERAGE"
+      ],
+      "verification": "REGRESSION"
+    }
+  ],
+  "format": "wgg-benchmark/v1",
+  "summary": {
+    "control": {
+      "passed": 16,
+      "total": 16
+    },
+    "defect": {
+      "passed": 28,
+      "total": 28
+    },
+    "negative_repair": {
+      "passed": 12,
+      "total": 12
+    },
+    "repair": {
+      "passed": 28,
+      "total": 28
+    }
+  },
+  "wheel_sha256": "80e35e91f5384c3608a4af547522d39d057e7d58403dc2824963c5a19ed32043"
+}
