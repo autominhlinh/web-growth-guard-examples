@@ -1,0 +1,104 @@
+# AI Change Guard
+
+**Did the agent touch my unfinished work? Did the tests run against the files I have now?**
+
+Review a local coding task with a small file policy. Keep an independent clean reference to detect edits to existing work. Check a recovery copy without writing to it. Hand a read-only verdict to another agent over MCP.
+
+## Try it in 30 seconds
+
+Use Node.js 22 or newer. From this directory or the extracted [offline ZIP](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.1.0), run
+
+```sh
+node demo.mjs
+```
+
+The demo creates a temporary card component setting and changes it from one column to two. A real check clears the missing evidence warning. Changing the value again makes that evidence stale. Editing an unrelated billing file adds a second blocker. Everything in the demo is fictional.
+
+## Install one project skill
+
+Review the files first. Choose **one** line and replace the project path. The CLI and installer require no npm install.
+
+```sh
+node install.mjs codex /path/to/project
+node install.mjs claude /path/to/project
+node install.mjs cursor /path/to/project
+```
+
+This creates a new `ai-change-guard` directory inside the project's `.agents/skills`, `.claude/skills` or `.cursor/skills`. Existing skills are preserved. Install before capturing a baseline. In clients with skill support, try “Use ai-change-guard to change only the card layout. Preserve my local edits. Verify the card test before handing back.” See the [skill instructions](ai-change-guard/SKILL.md) for the decision process. Client discovery varies by version.
+
+## Run a guarded edit
+
+Keep your policy, session and trusted tools outside the project. This shell example assumes three separate copies. **clean** is the same revision without your edits. **backup** is a recoverable copy with your edits. **work** is the one you intend to change.
+
+```sh
+G=ai-change-guard/scripts/guard.mjs
+set -C  # refuse to overwrite a policy file
+echo '{"allow":["src/card.js"],"protect":["src/billing/"],"checks":["card"],"maxChanges":1}' > task.json
+node "$G" start ../work ../session task.json ../clean
+node "$G" recovery ../work ../session ../backup
+# After the agreed edit, use a trusted test command available in your project.
+node "$G" prove ../work ../session card -- node --test test/card.mjs
+node "$G" review ../work ../session
+```
+
+Use a fresh policy file. Omit the final clean directory only if prior edits cannot be identified. The session is created once in an existing parent. Never commit it. Use `review ... --paths` privately to see path-level reasons. A backup MATCH verifies the covered files against the starting snapshot. It does not test restoration, database recovery or deployment.
+
+| Result | Exit | Next step |
+|---|---:|---|
+| PASS | 0 | Review measured changes and test coverage |
+| UNCHANGED | 0 | Confirm the intended work actually happened |
+| BLOCK | 1 | Resolve missing evidence or ask the owner about the conflict |
+| ERROR | 2 | Fix the input or coverage problem before deciding |
+| REVIEW | 3 | Inspect changes to routes, tests, configuration or dependencies |
+
+`allow` and `checks` are required. Use case-sensitive exact files or slash-terminated directories relative to the project. No globs. `protect` overrides scope. The default change budget is 25 paths. Deletions, changes to earlier edits, automation, common data and credential paths block even inside allowed folders. A rename counts as a deletion plus an addition. These are filename heuristics. For URL-level impact, use [Web Growth Guard Agent Tools](https://github.com/autominhlinh/web-growth-guard-examples/tree/main/launch-checker/agent-tools) on rendered builds and verify actual redirects separately.
+
+## Read-only MCP
+
+Use the ZIP's `server.cjs` or the locally built `dist/server.cjs` as a stdio process. Configure only a trusted project. Example client entry
+
+```json
+{"command":"node","args":["/tools/server.cjs","/projects/work","/private/session"]}
+```
+
+The single tool `review_change` takes no arguments. It returns aggregate counts, gate and evidence states. The client cannot select paths, start sessions or run commands. No client settings are written.
+
+## Pull requests
+
+Compare two disjoint export folders with `node ai-change-guard/scripts/guard.mjs ci BEFORE AFTER POLICY`. The [example policy](example.json) deliberately has no command checks. Run test jobs separately. The stateless action cannot satisfy evidence labels, so a nonempty checks list blocks. Example step for a Linux job with Node.js 22+, separate folders and a policy from the trusted base
+
+```yaml
+- uses: autominhlinh/web-growth-guard-examples/change-guard@change-guard-v0.1.0
+  with:
+    before: baseline
+    after: candidate
+    policy: baseline/guard-policy.json
+```
+
+Pin the action to its reviewed full commit SHA in production. Use read-only permissions, disable persisted checkout credentials and keep candidate code out of privileged jobs. The action does not execute candidate scripts or publish comments.
+
+## What the evidence means
+
+- Work on stable, local trees you control. Avoid concurrent writers. This is a review aid. It cannot prevent writes, detect changes undone between scans, determine authorship or stop someone who can tamper with the session.
+- Covered files include untracked and ignored files except entries named `.git` and `node_modules` (case insensitive). Empty directories, timestamps, ownership and ACLs are outside coverage. File bytes and executable bits count. Unsupported names, links, special files or limits fail the scan. Limits are 20,000 entries, 48 directory levels, 16 MiB per file, 256 MiB total and an 8 MiB baseline.
+- Keep sessions private. They contain paths, hashes, rules and check metadata. Reports omit paths by default. There is no network client or telemetry in the scanner. Avoid sharing reports without review.
+- Only `prove` runs a command. Use an approved executable and arguments. It inherits local permissions and environment, has no built-in timeout and suppresses output. Run untrusted code separately in isolation. Each check records the observed exit and a digest of the command and file state. The latest result per label counts. Changes to covered files during a check invalidate it. Labels are user-selected and command suitability needs human review.
+- A PASS does not authorize a merge or deployment. No auto-restore, automatic upload, secret content scan or security guarantee.
+
+A complete example is available in [the PR workflow template](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.1.0/change-guard/review-pr.yml). Place your reviewed policy on the base branch before enabling the workflow.
+
+## Reproduce the benchmark
+
+`node benchmark.mjs` runs **34 deterministic synthetic cases** covering path boundaries, additions, deletions, protected edits, sensitive filenames, mode changes, stale checks and ordinary edits. Each asserts an expected verdict and, when specified, the reason. These tests measure regression behavior on known examples. They provide no field accuracy estimate.
+
+For the SDK integration tests and ZIP, use a repository checkout. Run the following from `change-guard` with Node.js 22 or 24 and Python 3.11+.
+
+```sh
+npm --prefix ../launch-checker ci --ignore-scripts --no-audit --no-fund
+npm --prefix ../launch-checker/agent-tools ci --ignore-scripts --no-audit --no-fund
+node build.mjs
+node --test test.mjs
+python3 package.py
+```
+
+MIT licensed. The ZIP includes dependency notices. [Report a reproducible issue](https://github.com/autominhlinh/web-growth-guard-examples/issues/new) with a synthetic example, Node.js version, expected gate and observed reason codes. Leave out real session files, customer data and credentials.

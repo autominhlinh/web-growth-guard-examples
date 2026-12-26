@@ -1,0 +1,6 @@
+{
+  "allow": ["src/", "docs/"],
+  "protect": ["src/billing/"],
+  "checks": [],
+  "maxChanges": 5
+}
