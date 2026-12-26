@@ -1,0 +1,58 @@
+{
+  "manifest_version": "0.3",
+  "name": "web-growth-guard-agent-tools",
+  "display_name": "Web Growth Guard Agent Tools",
+  "version": "0.1.0",
+  "description": "Eight read-only tools for website launch checks, change impact, privacy review and session handoffs.",
+  "author": {
+    "name": "Web Growth Guard contributors",
+    "url": "https://github.com/autominhlinh/web-growth-guard-examples"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/autominhlinh/web-growth-guard-examples.git"
+  },
+  "homepage": "https://github.com/autominhlinh/web-growth-guard-examples/tree/main/launch-checker/agent-tools",
+  "documentation": "https://github.com/autominhlinh/web-growth-guard-examples/blob/agent-tools-v0.1.0/launch-checker/agent-tools/release/START.md",
+  "support": "https://github.com/autominhlinh/web-growth-guard-examples/issues",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.cjs",
+        "${user_config.workspace}",
+        "${user_config.project}"
+      ]
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  },
+  "tools_generated": false,
+  "keywords": [
+    "seo",
+    "accessibility",
+    "launch",
+    "handoff",
+    "review"
+  ],
+  "user_config": {
+    "workspace": {
+      "type": "file",
+      "title": "Local workspace JSON",
+      "description": "Select a trusted workspace.json outside the reviewed projects. It controls all accessible directories.",
+      "required": true
+    },
+    "project": {
+      "type": "string",
+      "title": "Project alias",
+      "description": "Choose a single alias listed in the selected workspace. The special value all exposes every configured alias.",
+      "required": true
+    }
+  }
+}

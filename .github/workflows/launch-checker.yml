@@ -37,3 +37,9 @@ jobs:
         run: npm --prefix agent-tools ci --ignore-scripts --no-audit --no-fund
       - name: Exercise the CLI and MCP client over stdio
         run: npm --prefix agent-tools test
+      - name: Package the self-contained agent server and test all eight tools
+        working-directory: launch-checker/agent-tools
+        run: |
+          node release/build.mjs
+          node release/smoke.mjs
+          python3 release/package.py
