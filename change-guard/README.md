@@ -4,9 +4,16 @@
 
 Review a local coding task with a small file policy. Keep an independent clean reference to detect edits to existing work. Check a recovery copy without writing to it. Hand a read-only verdict to another agent over MCP.
 
+## Choose a workflow
+
+- [Download the VS Code extension](https://github.com/autominhlinh/web-growth-guard-examples/releases/download/change-guard-v0.3.0/ai-change-guard-0.3.0.vsix). Use **Extensions → Install from VSIX** and the [three review commands](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.3.0/change-guard/editor/README.md).
+- [Download the standalone Agent Skill](https://github.com/autominhlinh/web-growth-guard-examples/releases/download/change-guard-v0.3.0/ai-change-guard-skill-0.3.0.zip). Verify SHA256SUMS, inspect the archive and copy its complete ai-change-guard directory into an unused project skills location below. The standalone CLI includes the parsers. The source directory alone requires dependencies.
+- For the CLI, MCP tool, demo and optional stop adapters, choose the full ZIP. Start a fresh session before editing. Older sessions require their original CLI.
+- [See how we review this repository](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.3.0/.github/workflows/change-guard-review.yml). PRs affecting Change Guard run the base revision against the proposed merge. The summary preserves the actual verdict. Unexpected automation edits or other blocks fail CI. Changes to the two guard workflows require manual inspection even when CI succeeds. This workflow runs inside the PR and is not an independent security boundary.
+
 ## Try it in 30 seconds
 
-Use Node.js 22 or newer. The [portable ZIP for Windows, macOS and Linux](https://github.com/autominhlinh/web-growth-guard-examples/releases/download/change-guard-v0.2.0/ai-change-guard-0.2.0.zip) includes the JavaScript parser and MCP SDK. In a source checkout, first run `npm ci --ignore-scripts` in this directory and follow the build steps below before installing the skill. From this directory or the extracted [offline ZIP](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.2.0), run
+Use Node.js 22 or newer. The [portable ZIP for Windows, macOS and Linux](https://github.com/autominhlinh/web-growth-guard-examples/releases/download/change-guard-v0.3.0/ai-change-guard-0.3.0.zip) includes the language parsers and MCP SDK. In a source checkout, first run `npm ci --ignore-scripts` in this directory and follow the build steps below before installing the skill. From this directory or the extracted [offline ZIP](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.3.0), run
 
 ```sh
 node demo.mjs my-first-review.html
@@ -52,7 +59,14 @@ Use [the project hook examples](HOOKS.md) for Codex, Claude Code or Cursor. A re
 
 The local Acorn parser compares JavaScript function names, parameter shapes, named exports and literal HTTP calls on app, router or server. JSON checks cover paths in OpenAPI JSON and fields in common object schemas. Lost API operations, literal routes, named exports or schema fields and new required fields block review. A changed function signature needs manual review. Only digests of recognized symbols are stored. No project code is evaluated by the parser.
 
-These checks cover selected syntax. Dynamic routes, re-exports, TypeScript, JSX, YAML, generated code and runtime behavior need independent review. Changed JS or JSON inputs above 512 KiB, with parse errors or too many symbols, receive ANALYSIS_INCOMPLETE. Files outside these formats still receive path checks.
+| Source | Examples of changes flagged |
+|---|---|
+| PHP and Laravel | Named functions, public controller signatures, literal Route calls, config keys, Schema drops and table column operations |
+| WordPress | Hooks, shortcodes, post types, theme support, nav menus, REST registration, missing permission callback key and option writes or deletes |
+| TypeScript | Named exports, parameter types, interface fields and newly required properties |
+| React | Named components, destructured props, literal JSX Route paths and Link destinations |
+
+For example, removing a literal route or a WordPress shortcode blocks handoff. A controller target change on an existing route needs review. The parser reads syntax without loading a PHP application or running TypeScript. It cannot infer all dynamic registrations, grouped route prefixes, callback behavior, type compatibility or actual authorization. Always verify live behavior separately. Changed supported inputs above 512 KiB, with parse errors or too many symbols, receive ANALYSIS_INCOMPLETE. Files outside these formats still receive path checks.
 
 ## Run a guarded edit
 
@@ -96,7 +110,7 @@ The single tool `review_change` takes no arguments. It returns aggregate counts,
 Compare two disjoint export folders with `node ai-change-guard/scripts/guard.mjs ci BEFORE AFTER POLICY`. The [example policy](example.json) deliberately has no command checks. Run test jobs separately. The stateless action cannot satisfy evidence labels, so a nonempty checks list blocks. Example step for a Linux job with Node.js 22+, separate folders and a policy from the trusted base
 
 ```yaml
-- uses: autominhlinh/web-growth-guard-examples/change-guard@change-guard-v0.2.0
+- uses: autominhlinh/web-growth-guard-examples/change-guard@change-guard-v0.3.0
   with:
     before: baseline
     after: candidate
@@ -113,11 +127,13 @@ Pin the action to its reviewed full commit SHA in production. Use read-only perm
 - Only `prove` runs an operator-supplied check. Use an approved executable and arguments. It inherits local permissions and environment, has no built-in timeout and suppresses output. Run untrusted code separately in isolation. Each check records the observed exit and a digest of the command and file state. The latest result per label counts. Changes to covered files during a check invalidate it. Labels are user-selected and command suitability needs human review.
 - A PASS does not authorize a merge or deployment. No auto-restore, automatic upload, secret content scan or security guarantee.
 
-A complete example is available in [the PR workflow template](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.2.0/change-guard/review-pr.yml). Place your reviewed policy on the base branch before enabling the workflow.
+A complete example is available in [the PR workflow template](https://github.com/autominhlinh/web-growth-guard-examples/blob/change-guard-v0.3.0/change-guard/review-pr.yml). Place your reviewed policy on the base branch before enabling the workflow.
 
 ## Reproduce the benchmark
 
 `node benchmark.mjs` runs **46 deterministic synthetic cases** covering path boundaries, additions, deletions, protected edits, sensitive filenames, mode changes, stale checks and ordinary edits. Each asserts an expected verdict and, when specified, the reason. These tests measure regression behavior on known examples. They provide no field accuracy estimate.
+
+Run `node framework-test.mjs` for 38 additional PHP, WordPress, TypeScript and React scenarios.
 
 For the SDK integration tests and ZIP, use a repository checkout. Run the following from `change-guard` with Node.js 22 or 24 and Python 3.11+.
 
@@ -126,7 +142,8 @@ npm ci --ignore-scripts --no-fund --no-audit
 npm --prefix ../launch-checker ci --ignore-scripts --no-audit --no-fund
 npm --prefix ../launch-checker/agent-tools ci --ignore-scripts --no-audit --no-fund
 node build.mjs
-node --test test.mjs
+node --test test.mjs editor/test-editor.cjs
+node framework-test.mjs
 python3 package.py
 ```
 

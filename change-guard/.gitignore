@@ -1,2 +1,5 @@
 /dist/
 /node_modules/
+/editor/extension.cjs
+/editor/LICENSE.txt
+/editor/NOTICE.txt

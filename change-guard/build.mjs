@@ -1,7 +1,7 @@
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {resolve,join} from 'node:path';
-import {mkdirSync, readFileSync, writeFileSync, readdirSync} from 'node:fs';
+import {copyFileSync,mkdirSync, readFileSync, writeFileSync, readdirSync} from 'node:fs';
 
 const here=fileURLToPath(new URL('.',import.meta.url));
 const lab=resolve(here,'../launch-checker');
@@ -34,3 +34,11 @@ for(const input of Object.keys(result.metafile.inputs)){
 if(!notices.has('acorn@8.19.2'))throw new Error('Missing parser license');
 writeFileSync(join(out,'NOTICE.txt'),[...notices.keys()].sort().map(k=>notices.get(k)).join('\n\n'));
 console.log('Bundled MCP stdio server with',notices.size,'dependency notices.');
+
+await build({
+  absWorkingDir:here,entryPoints:['editor/extension.mjs'],outfile:join(here,'editor/extension.cjs'),
+  bundle:true,platform:'node',external:['vscode'],target:'node20',format:'cjs',minify:true,
+  define:{WGG_SERVER:'true',WGG_BUNDLE:'true'},legalComments:'none',charset:'utf8'
+});
+copyFileSync(join(here,'../LICENSE'),join(here,'editor/LICENSE.txt'));
+copyFileSync(join(out,'NOTICE.txt'),join(here,'editor/NOTICE.txt'));
