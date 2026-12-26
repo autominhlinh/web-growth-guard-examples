@@ -1,8 +1,8 @@
 import {spawnSync} from 'node:child_process';
-import {realpathSync} from 'node:fs';
 
-function check(value) {
-  if (!value) throw Object.assign(new Error(),{reason:'GIT_INCOMPLETE'});
+
+function check(value,reason='INCOMPLETE') {
+  if (!value) throw Object.assign(new Error(),{reason:'GIT_'+reason});
 }
 
 // Git status can use configured clean filters. Only use Git mode in trusted repos.
@@ -13,22 +13,26 @@ export function gitState(root) {
     const r=spawnSync('git',['--no-optional-locks','-c','core.fsmonitor=false',
       '-c','core.untrackedCache=false','-c','core.preloadindex=false', ...args],
       {cwd:root,env,timeout:10000,maxBuffer:12*1024**2,windowsHide:true});
-    check(r.status===0 && !r.error && !r.stderr.length);
+    const op=args[0].replaceAll('-','_').toUpperCase();
+    check(!r.error,op+'_SPAWN');
+    check(r.status===0,op+'_EXIT');
+    check(!r.stderr.length,op+'_WARNING');
     const text=r.stdout.toString();
-    check(Buffer.from(text).equals(r.stdout));
+    check(Buffer.from(text).equals(r.stdout),'ENCODING');
     return text;
   }
-  check(realpathSync(git('rev-parse','--show-toplevel').trimEnd())===root);
+  check(git('rev-parse','--is-inside-work-tree').trim()==='true','WORKTREE');
+  check(git('rev-parse','--show-prefix').replace(/[\r\n]+$/,'')==='','NOT_ROOT');
   const head=git('rev-parse','--verify','HEAD').trim();
   check(/^[0-9a-f]{40,64}$/.test(head));
   const index=git('ls-files','--stage','-z').split('\0').filter(Boolean).map(line=>{
     const match=/^(100644|100755) ([0-9a-f]+) 0\t([^\r\n]+)$/.exec(line);
-    check(match);
+    check(match,'INDEX_ENTRY');
     return [match[3],match[2],match[1]];
   });
   check(index.length<=20000);
   // Refuse assume-unchanged or sparse entries rather than accepting hidden work.
-  check(git('ls-files','-v','-z').split('\0').every(row=>!row || row.startsWith('H ')));
+  check(git('ls-files','-v','-z').split('\0').every(row=>!row || row.startsWith('H ')),'HIDDEN');
   const rows=git('status','--porcelain=v1','-z','--no-renames','--untracked-files=all',
     '--ignore-submodules=none').split('\0').filter(Boolean);
   const staged=[], unstaged=[], untracked=[];
@@ -38,7 +42,7 @@ export function gitState(root) {
     const p=row.slice(3);
     if(row.startsWith('?? ')) untracked.push(p);
     else {
-      check(/^[ MADT][ MADT] /.test(row));
+      check(/^[ MADT][ MADT] /.test(row),'STATUS_CODE');
       if(row[0]!==' ') staged.push(p);
       if(row[1]!==' ') unstaged.push(p);
     }
