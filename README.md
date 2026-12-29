@@ -1,23 +1,13 @@
 # Web Growth Guard examples
 
-**[AI Change Guard](https://github.com/autominhlinh/ai-change-guard)** now has a standalone repository. [Try selective recovery in your browser](https://autominhlinh.github.io/ai-change-guard/) or [connect an agent](https://github.com/autominhlinh/ai-change-guard/blob/main/AGENTS-GUIDE.md). Existing examples, tags and 0.6.0 downloads stay here.
-
-**[Recover a coding agent’s edits](change-guard/recovery/README.md)** · Run `node change-guard/recovery/start.mjs` from this checkout with Node.js 22+. Preview selective recovery, [compare two agents on 60 edits](change-guard/recovery/README.md#evaluate-an-agent) or [read the two-page pilot](change-guard/recovery/pilot.md).
-
-[Would you ship this change?](https://autominhlinh.github.io/web-growth-guard-examples/) · Play 12 code reviews, [score an agent locally](challenges/) or [use the review skill](skills/ai-change-guard/).
-
-[AI Change Guard 0.6.0](change-guard/README.md) · Capture a trusted edit, preview recovery in VS Code and use [scoped MCP checkpoints](change-guard/recovery/QUICKSTART.md). [Try the VSIX, standalone Agent Skill or portable CLI](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.6.0).
-
-[Project agent tools](launch-checker/agent-tools/README.md) · Use the local MCP server or CLI to inspect builds, check proposed shares and resume a review across sessions.
-
-[AI Website Launch Checker](launch-checker/README.md) — Inspect a folder or ZIP offline, prepare an AI fix list and verify a rebuilt site.
-
-[Set up Codex, Claude Code or Cursor](integrations/README.md) · [Explore the 84-case benchmark](benchmark/README.md)
+Start with a working HTML export. Break one line in a copy and check which regression the [GitHub Action](https://github.com/autominhlinh/web-growth-guard-action) catches. The examples use fictional pages under `example.invalid`.
 
 [![Exported HTML checks](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/check.yml)
 [![Regression drills](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/drills.yml/badge.svg?branch=main)](https://github.com/autominhlinh/web-growth-guard-examples/actions/workflows/drills.yml)
 
-See what a pull request check catches when a template edit changes search metadata. The [Action](https://github.com/autominhlinh/web-growth-guard-action) reads fictional saved HTML under `example.invalid`. No CMS, live account or site access is required.
+## Try a change
+
+Start with [the WordPress post](wordpress/snapshot/journal/index.html). In a disposable checkout, run `python3 drill.py wordpress error` once. Open `candidate/journal/index.html` and find the added `noindex`. The original export is unchanged. The script prepares a copy. The [workflow](.github/workflows/drills.yml) runs the checks.
 
 **Verify an AI-assisted fix.** [Run the agent CLI and GitHub workflow](route-policy/agent.md) to locate a metadata regression and check whether the next edit resolves it. Includes export profiles for Next.js, Astro, Laravel and WordPress.
 
@@ -70,7 +60,23 @@ For another example replace both occurrences of `wordpress` with `nextjs` or `ht
 
 The normal job fails for a new warning (REVIEW), a blocking problem (BLOCK) or a rejected input (ERROR). CLEAR allows previously reviewed warnings, including the missing sitemap declaration in the two single-page examples. [Regression drills](.github/workflows/drills.yml) create separate temporary copies on the runner. Each drill must see both the expected blocking code and a REVIEW for a missing description. Only these drills tolerate failing intermediate steps.
 
-[Add a workflow badge](BADGES.md) · [Try the browser tools](https://autominhlinh.github.io/web-growth-guard/#tools) · [Report a technical issue with fictional data](https://github.com/autominhlinh/web-growth-guard/issues/1)
+[Add a workflow badge](BADGES.md) · [Try the browser tools](https://autominhlinh.github.io/web-growth-guard/#tools) · [Report a technical issue with fictional data](https://github.com/autominhlinh/web-growth-guard-examples/issues/new)
+
+## Agent tools and earlier releases
+
+**[AI Change Guard](https://github.com/autominhlinh/ai-change-guard)** now has a standalone repository. [Try selective recovery in your browser](https://autominhlinh.github.io/ai-change-guard/) or [connect an agent](https://github.com/autominhlinh/ai-change-guard/blob/main/AGENTS-GUIDE.md). Existing examples, tags and 0.6.0 downloads stay here.
+
+**[Recover a coding agent’s edits](change-guard/recovery/README.md)** · Run `node change-guard/recovery/start.mjs` from this checkout with Node.js 22+. Preview selective recovery, [compare two agents on 60 edits](change-guard/recovery/README.md#evaluate-an-agent) or [read the two-page pilot](change-guard/recovery/pilot.md).
+
+[Would you ship this change?](https://autominhlinh.github.io/web-growth-guard-examples/) · Play 12 code reviews, [score an agent locally](challenges/) or [use the review skill](skills/ai-change-guard/).
+
+[AI Change Guard 0.6.0](change-guard/README.md) · Capture a trusted edit, preview recovery in VS Code and use [scoped MCP checkpoints](change-guard/recovery/QUICKSTART.md). [Try the VSIX, standalone Agent Skill or portable CLI](https://github.com/autominhlinh/web-growth-guard-examples/releases/tag/change-guard-v0.6.0).
+
+[Project agent tools](launch-checker/agent-tools/README.md) · Use the local MCP server or CLI to inspect builds, check proposed shares and resume a review across sessions.
+
+[AI Website Launch Checker](launch-checker/README.md) — Inspect a folder or ZIP offline, prepare an AI fix list and verify a rebuilt site.
+
+[Set up Codex, Claude Code or Cursor](integrations/README.md) · [Explore the 84-case benchmark](benchmark/README.md)
 
 ## Thử bằng tiếng Việt
 
@@ -79,3 +85,5 @@ Bản Action v1.0.0 dùng báo cáo của CLI 0.7.1. Khi áp dụng cho dự án
 [Chạy công cụ trên trình duyệt](https://autominhlinh.github.io/web-growth-guard/vi/#tools) · [Hướng dẫn CLI](https://github.com/autominhlinh/web-growth-guard/blob/v0.7.1/docs/quickstart-vi.md)
 
 The synthetic bilingual fixture and baseline format come from [Web Growth Guard 0.7.1](https://github.com/autominhlinh/web-growth-guard/tree/v0.7.1/examples/demo). MIT licensed.
+
+[Contribute a regression case](CONTRIBUTING.md) · [MIT license](LICENSE)
