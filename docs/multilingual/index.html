@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Did the translation break SEO? · Web Growth Guard</title>
+<meta name="description" content="Review a translated page, fix two hidden changes and test your judgment in three short cases. A free exercise with a real Astro sitemap replay.">
+<link rel="canonical" href="https://autominhlinh.github.io/web-growth-guard-examples/multilingual/">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="lab.css">
+<script src="lab.js" defer></script>
+</head>
+<body>
+<header><nav><a href="https://github.com/autominhlinh/web-growth-guard"><img src="../mark.svg" alt="" width="27" height="30">Web Growth Guard</a><a href="https://github.com/autominhlinh/web-growth-guard-examples/tree/main/multilingual">Build guide ↗</a></nav></header>
+<main>
+<div class="top"><span>Multilingual SEO lab</span><button class="quiet" id="reset">Start over</button></div>
+<h1 tabindex="-1" id="title">Did the translation break SEO?</h1>
+<p id="brief">Your AI assistant translated a field guide. All three pages look right. Which links would you change before publishing?</p>
+<noscript>This exercise needs JavaScript. You can also use the build guide above.</noscript>
+<section aria-label="Practice site" class="site">
+<div class="sitebar"><span class="wordmark">FIELD NOTES</span><span id="file"></span></div>
+<div class="pages" id="pages"></div>
+</section>
+<form id="quiz" hidden>
+<div class="step"><span id="stage"></span><span>Practice site · Fictional URLs</span></div>
+<div id="questions"></div>
+<div class="actions">
+<button id="check" type="submit">Check my changes</button>
+<button type="button" id="next" hidden>Try another page →</button>
+<button type="button" class="quiet" id="undo">Undo my edits</button>
+</div>
+</form>
+<section id="feedback" role="status" aria-live="polite" tabindex="-1" hidden></section>
+<details id="agent"><summary>Take this check to your coding agent</summary>
+<p>Review the request before using it. Replace the example routes with your approved paths. Keep private files on your machine.</p>
+<textarea id="prompt" rows="5" aria-label="Example request" readonly></textarea>
+<button id="copy" class="plain">Copy request</button><span id="copied" role="status"></span></details>
+<aside>
+<div><span class="eyebrow">A real build from the lab</span><h2>Four pages built. Three made the sitemap.</h2>
+<p>One version of Astro’s sitemap integration missed a working French route. Compare two builds and see when a single assertion is enough.</p></div>
+<a href="https://github.com/autominhlinh/web-growth-guard-examples/blob/main/multilingual/RESULTS.md">See the evidence ↗</a>
+</aside>
+<footer>This browser lesson checks only the choices shown. It never fetches a website. Passing the lesson says nothing about rankings. <a href="https://github.com/autominhlinh/web-growth-guard-examples/issues">Share a technical finding</a> with a version, step and expected result. Use made-up examples.</footer>
+</main>
+</body>
+</html>

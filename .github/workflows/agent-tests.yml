@@ -7,6 +7,7 @@ on:
       - route-policy/**
       - integrations/**
       - benchmark/**
+      - multilingual/**
       - html/snapshot/**
       - .github/workflows/agent*.yml
 permissions:
@@ -24,9 +25,12 @@ jobs:
           curl --proto '=https' --fail --silent --show-error --max-time 30 \
             --output "$RUNNER_TEMP/engine.whl" \
             https://files.pythonhosted.org/packages/de/79/f5edfb3f7bd521d51aab09eac58b4f32eb5aefec5676cacc3dc62c3fd171/web_growth_guard-0.7.1-py3-none-any.whl
+          echo "80e35e91f5384c3608a4af547522d39d057e7d58403dc2824963c5a19ed32043  $RUNNER_TEMP/engine.whl" | sha256sum --check -
           python3 -B route-policy/test_agent.py "$RUNNER_TEMP/engine.whl"
           python3 -B integrations/test_install.py "$RUNNER_TEMP/engine.whl"
       - name: Reproduce the published export benchmark
         run: |
           python3 -B benchmark/run.py "$RUNNER_TEMP/engine.whl" > "$RUNNER_TEMP/results.json"
           diff -u benchmark/results.json "$RUNNER_TEMP/results.json"
+      - name: Check multilingual exports and the Linux directory reader
+        run: PYTHONPATH="$RUNNER_TEMP/engine.whl" python3 -B multilingual/test_lab.py -v
