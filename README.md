@@ -7,6 +7,8 @@ Start with a working HTML export. Break one line in a copy and check which regre
 
 ## Try a change
 
+**[Did the translation break SEO?](https://autominhlinh.github.io/web-growth-guard-examples/multilingual/)** Review three pages in your browser, then [replay a missing Astro sitemap entry](multilingual/README.md) from a real build.
+
 Start with [the WordPress post](wordpress/snapshot/journal/index.html). In a disposable checkout, run `python3 drill.py wordpress error` once. Open `candidate/journal/index.html` and find the added `noindex`. The original export is unchanged. The script prepares a copy. The [workflow](.github/workflows/drills.yml) runs the checks.
 
 **Verify an AI-assisted fix.** [Run the agent CLI and GitHub workflow](route-policy/agent.md) to locate a metadata regression and check whether the next edit resolves it. Includes export profiles for Next.js, Astro, Laravel and WordPress.
