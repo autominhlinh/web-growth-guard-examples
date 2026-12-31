@@ -34,3 +34,5 @@ jobs:
           diff -u benchmark/results.json "$RUNNER_TEMP/results.json"
       - name: Check multilingual exports and the Linux directory reader
         run: PYTHONPATH="$RUNNER_TEMP/engine.whl" python3 -B multilingual/test_lab.py -v
+      - name: Check client navigation decisions on synthetic observations
+        run: python3 -B multilingual/test_route_head.py -v

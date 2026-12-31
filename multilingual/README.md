@@ -74,6 +74,8 @@ python "$LAB/check.py" astro.json group-a/astro/dist group-a/astro/dist
 
 ## Inspect the browser after navigation
 
+**[Compare a direct visit with a client-side click](ROUTE_CHECK.md)** in an existing Playwright test. Catch a second canonical or duplicate language links even when the destination looks right. The comparison helper has its own exit codes. The original replay below keeps its earlier behavior.
+
 Install Playwright in the scratch environment. Use its Chromium build or set `LAB_BROWSER=chrome` for an installed Chrome. The browser test intercepts requests in memory and serves only generated files from this exercise. No server or API key is needed.
 
 ```sh
